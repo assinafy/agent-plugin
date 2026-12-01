@@ -65,16 +65,17 @@ Reconnect to change workspaces. Public signature-hash verification needs no sign
    Uploading alone sends nothing. Wait for `metadata_ready` when placing fields.
 2. **Prepare recipients.** Reuse contacts or create authorized ones. Choose verification,
    one compatible notification channel per signer, signing order and optional copy receivers.
-   Save an authorized CPF/CNPJ before certificate signing; biometrics requires a valid CPF.
+   The CPF/CNPJ for certificate or biometric signing (valid CPF) is saved on the contact in Assinafy.
 3. **Choose the source.** For a new PDF and up to 10 Email signers, use
    `assinafy_send_pdf_for_signature`. For other methods, order or copies, upload then
    use `assinafy_create_assignment`. For templates, find roles and fields, validate values,
    and use `assinafy_create_document_from_template`. Inline template contacts are Email-only;
-   other methods need saved signer IDs. Certificate templates must have no placed fields.
+   other methods need saved signer IDs. Certificate templates must have no placed signer fields.
 4. **Preview and send.** Set `estimate_only: true` on the PDF, assignment, template or
    reminder tool to see current costs, balances and blocking reasons. PDF previews retain
    the uploaded document; reuse its ID to send. Other previews create no records or messages.
-   Estimates reserve no credits. An explicit send request authorizes sending; if you request
+   Estimates reserve no credits; `max_total_credits` caps the send at the estimate
+   (`CreditCeilingExceeded` charges nothing). An explicit send request authorizes sending; if you request
    a review, the assistant waits for confirmation. Review and field-placement cards send
    through their controls and do not accept `estimate_only`.
 5. **The recipient signs.** The invitation opens Assinafy. The human accepts terms,
@@ -92,8 +93,8 @@ Reconnect to change workspaces. Public signature-hash verification needs no sign
    `pending_identity_review` waits for approval. Rejection cancels with cancellation notices.
 8. **Download and verify.** Download the `certificated` artifact when present. Other artifacts
    are `original`, `certificate-page`, `bundle` and `pades`; page images have their own tool.
-   Save binary results as files. Verify the printed signature hash publicly; `verified_at`
-   is the time of the check, not the signing or certification time.
+   Save binary results as files. Verify the `verification_code` or printed hash publicly;
+   `verified_at` is the time of the check.
 9. **Recover or delete.** Writes are not retried automatically. If a composite send fails
    after upload, inspect the retained document and continue from it. Delete only on request
    and in a deletable state. If an expired request cannot be extended, prepare a new request.
@@ -158,7 +159,7 @@ and [complete input and response schemas](skills/signing/references/tool-payload
 | Contracts | `browse_contracts`, `update_contract` |
 
 Lists normally return 20 records, capped at 50 by the API; follow returned pagination metadata.
-Template authoring, envelopes, embedded signing, spending ceilings, webhooks, identity review
+Template authoring, envelopes, embedded signing, scheduled sends, webhooks, identity review
 and account administration are [REST API / Assinafy features](https://api.assinafy.com.br/v1/docs),
 not additional tools or arguments in this plugin. Paid plans support up to three account
 webhook endpoints; save signing secrets at creation. Account webhooks are independent of MCP Events.

@@ -1,6 +1,6 @@
 ---
 name: signing
-description: Send, track, remind, download and verify Assinafy e-signatures through the Assinafy MCP tools. Use when the user wants a PDF or saved template signed, asks who has signed, wants a reminder sent, needs a signed (certificated) copy, wants a signature hash verified, or manages Assinafy signer contacts, including cost previews, Email, WhatsApp, biometric ID and liveness, and ICP-Brasil digital certificate (A1/A3) signing. Also use for Assinafy contract terms, amendments, renewals and lifecycle reminders (gestão de contratos, aditivos, renovação and vencimento).
+description: Send, track, remind, download and verify Assinafy e-signatures through the Assinafy MCP tools. Use when the user wants a PDF or saved template signed, asks who has signed, wants a reminder sent, needs a signed (certificated) copy, wants a signed document verified, or manages Assinafy signer contacts, including cost previews, Email, WhatsApp, biometric ID and liveness, and ICP-Brasil digital certificate (A1/A3) signing. Also use for Assinafy contract terms, amendments, renewals and lifecycle reminders (gestão de contratos, aditivos, renovação and vencimento).
 ---
 
 # Assinafy signing and contract flow
@@ -40,7 +40,7 @@ relevant section before building a non-trivial call.
 | Watch contract notices or lifecycle changes | Subscribe to `contract.activity` when Events are available; Assinafy owns scheduled owner emails |
 | Change or remove the deadline | `assinafy_set_assignment_expiration` |
 | Signed copy | `assinafy_get_document` (status `certificated`, artifact present) → `assinafy_download_document` with `artifact: "certificated"` |
-| Verify a signature hash | `assinafy_verify_document` |
+| Verify a signed document | `assinafy_verify_document` with the document's `verification_code` or printed signature hash, unchanged |
 | Delete a document | `assinafy_get_document` → `assinafy_delete_document`, only on explicit request |
 
 ## Verification and notification channels
@@ -52,8 +52,8 @@ Set per signer in `assinafy_create_assignment`, `assinafy_create_document_from_t
 |---|---|---|
 | `Email` (default) | Signer has an email | Use the cost preview |
 | `Whatsapp` | Signer has `whatsapp_phone_number` (E.164); WhatsApp notification; paid plan | Use the cost preview |
-| `DigitalCertificate` | `method: "virtual"`; ICP-Brasil A1 or A3 certificate; CPF/CNPJ saved in `government_id`; alone in its `step` (with other signers, set `step` on everyone); Digital Certificate feature enabled | Use the cost preview |
-| `IdDocumentFaceMatchBasic` | ID photos and liveness; valid CPF saved in `government_id`; ID Document + Face Match feature enabled | Use the cost preview |
+| `DigitalCertificate` | `method: "virtual"`; ICP-Brasil A1 or A3 certificate; CPF/CNPJ saved on the contact in Assinafy; alone in its `step` (with other signers, set `step` on everyone); Digital Certificate feature enabled | Use the cost preview |
+| `IdDocumentFaceMatchBasic` | ID photos and liveness on Assinafy's signing page; valid CPF saved on the contact in Assinafy; ID Document + Face Match feature enabled | Use the cost preview |
 
 Use the API's cost preview for plan-specific costs, balances and blocking reasons;
 null balances mean unlimited. Reminder previews use `total` and
@@ -61,38 +61,45 @@ null balances mean unlimited. Reminder previews use `total` and
 `has_sufficient_resources`. Estimates do
 not reserve credits. A PDF preview uploads and retains its document; reuse that ID
 with `assinafy_create_assignment` to send. Other previews create no records or
-messages. `estimate_only` is not accepted by review or placement cards.
+messages. `estimate_only` is not accepted by review or placement cards. After a
+preview, pass its `total_credits` as `max_total_credits` on the send (cards too);
+`409 CreditCeilingExceeded` means the price rose and nothing was charged: preview
+again and ask before raising the cap.
 
 Each signer takes exactly one compatible notification channel: Email verification
 uses Email, Whatsapp uses Whatsapp, and certificate/biometric verification accepts
 either. Omitted settings are inferred. The common PDF tool always uses Email;
 other methods use the assignment or template flow.
 
-For a saved template, an inline `full_name` and `email` contact is Email-only.
-WhatsApp, certificate and biometric signing require an existing signer `id`; create
-or update the authorized contact first. Template signing steps are all-or-none and
-contiguous from 1, with a certificate signer alone in its step.
+For a saved template, give one entry per Signer role; CopyReceiver roles are
+optional and Editor roles are filled only through `editor_fields`. An inline
+`full_name` and `email` contact is Email-only. WhatsApp, certificate and biometric
+signing require an existing signer `id`; create or update the authorized contact
+first. Signer-role steps are all-or-none and contiguous from 1, with a certificate
+signer alone in its step. A template send returns the document as `uploaded` without
+an assignment; check `assinafy_get_document` later and never assign it again.
 
 `DigitalCertificate` requires a virtual assignment. Refuse
 `assinafy_create_assignment` with any other `method`. Before
-`assinafy_create_document_from_template`, inspect the selected template; any placed
-field makes it `collect`, so refuse a certificate signer. Both tools reject their
+`assinafy_create_document_from_template`, inspect the selected template; placed
+signer fields make it `collect`, so refuse a certificate signer (editor fields alone
+are fine). Both tools reject their
 cost-preview and send paths before writing or charging with the stable code
 `digital_certificate_requires_virtual`.
 
 Read the contact's `government_id` before certificate or biometric requests. If
-missing, save an authorized CPF/CNPJ through `assinafy_create_signer` or
-`assinafy_update_signer`, or let the user enter it in Assinafy. Biometrics requires
-a valid CPF; a certificate requires the matching person's e-CPF or company's
-e-CNPJ. Handle identity data only for the authorized contact operation. The human
-completes certificate signing, ID photos and liveness in Assinafy. Report a plan
-feature refusal instead of repeating the call.
+missing, ask the user to save the CPF/CNPJ on the contact in Assinafy; the MCP does
+not accept it, so never ask for one in chat. Biometrics requires a valid CPF; a
+certificate requires the matching person's e-CPF or company's e-CNPJ. The human
+completes certificate signing, ID photos and liveness on Assinafy's signing page;
+never request or pass biometric data. Report a plan feature refusal instead of
+repeating the call.
 
 For a requested deadline, `assinafy_set_assignment_expiration` accepts an ISO 8601
 date or date-time at least one hour ahead; a date means 23:59 UTC and a date-time
 without an offset is UTC. Send `expires_at: null` only when the user asks to remove
-the deadline. Likewise, clear a contact's email, WhatsApp number or government ID
-with `null` or an empty string only when explicitly requested.
+the deadline. Likewise, clear a contact's email or WhatsApp number with `null` or
+an empty string only when explicitly requested.
 
 ## Document status
 
@@ -132,7 +139,8 @@ with `null` or an empty string only when explicitly requested.
    in Assinafy and continue from the document ID. Downloads keep base64 only in
    `structuredContent`; write it to disk (decode with `base64 -d`) instead of printing it.
 6. You cannot sign, accept terms or enter verification codes for anyone. Signing links
-   and codes in results are sensitive; never use or expose them.
+   and codes in results are sensitive; never expose them, and use a document's
+   `verification_code` only with `assinafy_verify_document`.
 7. Template authoring, webhook configuration and account administration are done in
    Assinafy, not through these tools.
 

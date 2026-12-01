@@ -8,7 +8,7 @@ their base64 is only in `structuredContent`, with a short text summary. Response
 below show the JSON. IDs, names, emails and dates are fictional.
 
 For every complete input and response schema, including optional fields and cost
-previews, read [tool-payloads.json](tool-payloads.json). It matches MCP server v3.4.1;
+previews, read [tool-payloads.json](tool-payloads.json). It matches MCP server v3.7.2;
 the sections below provide the conversational flow and representative payloads.
 
 `account_id` is optional everywhere it appears. The workspace comes from the OAuth
@@ -20,8 +20,8 @@ grant; a value that differs from the grant is rejected.
 - **Timestamps** returned by Assinafy are RFC 3339 (`2026-12-31T23:59:59Z`).
   Assignment expiry input accepts an ISO 8601 date or date-time as documented below.
 - **Lists** return `{"data": [...], "meta": {...}}`; `meta` comes from Assinafy's
-  pagination headers and is omitted when absent. Pages start at 1. The MCP accepts
-  `per_page` up to 100, but ordinary API lists cap results at 50 (20 by default).
+  pagination headers and is omitted when absent. Pages start at 1. Some tools accept
+  `per_page` up to 100, but the API caps results at 50 (20 by default).
   Follow returned `meta.per_page` and `meta.last_page` instead of assuming the requested size.
 - **Errors** return `isError: true` with one text block:
   - API failure: `API error 404: Página não encontrada.` (Assinafy messages are in
@@ -31,6 +31,8 @@ grant; a value that differs from the grant is rejected.
   - Input rejected by the schema: `validating "arguments": validating root: required: missing properties: ["hash"]`.
   - Plan limits: `API error 403: A notificação via WhatsApp não está disponível para o seu plano atual.`
     or `API error 403: A assinatura com certificado digital não está disponível para o seu plano atual.`
+  - Stable API codes such as `ContractChanged`, `PlanRestricted` and
+    `CreditCeilingExceeded` appear in the error text with any field errors.
 - **Transport**: HTTP `401` with `WWW-Authenticate: Bearer resource_metadata=...` starts
   the OAuth sign-in; `403 insufficient_scope` asks for more scopes; `429` honours
   `Retry-After`; `503` means Assinafy authorization is temporarily unavailable.
@@ -46,6 +48,13 @@ Null `document_balance` or `credit_balance` means unlimited, not zero. Prices de
 on the workspace's plan; use the returned breakdown instead of hard-coded rates.
 Reminder previews use `total`, `credit_balance` and `has_sufficient_credits` and
 consume no document; they do not return the signature estimate's balance fields.
+
+To cap spending, pass the preview's `total_credits` as `max_total_credits` on the
+send (PDF, assignment, template, review card or placement card). Zero allows only a
+zero-credit send. If the current price is higher, Assinafy returns
+`409 CreditCeilingExceeded` without charging; preview again and ask the user before
+raising the cap. Estimates ignore the ceiling. A template send can still fail after
+creation if its price rises during background processing; inspect the retained document.
 
 | Tool | Preview behavior |
 |---|---|
@@ -149,9 +158,11 @@ Returned by `assinafy_get_document`, `assinafy_list_documents` items,
   `assinafy_create_document_from_template` and `assinafy_set_assignment_expiration`
   results, empty or null fields are omitted (`assignment` until signatures are
   requested, `template_id` unless generated from a template, empty `tags`,
-  `copy_receivers`, `items`). Signers preserve `government_id` and
+  `copy_receivers`, `items`). `verification_code` and `verification_url` are always
+  present and null until certification. Signers preserve `government_id` and
   `identity_verification_status` when supplied; read the contact before a certificate
-  or biometric request. `InReview` requires manual review in Assinafy.
+  or biometric request (the CPF/CNPJ is saved in Assinafy, not through the MCP).
+  `InReview` requires manual review in Assinafy.
   `assinafy_create_assignment` and `assinafy_rename_document` return Assinafy's
   response unchanged, including nulls, `government_id`, `items` and `signing_urls`.
 - `artifacts` gains `certificated`, `certificate-page` and `bundle` (and `pades` where
@@ -162,7 +173,8 @@ Returned by `assinafy_get_document`, `assinafy_list_documents` items,
 - For `collect` assignments, `items` lists each placement: `page`, `signer`, `field`,
   `display_settings`, `value`, `completed`.
 - `decline_reason` and `declined_by` are set when a signer rejects.
-- `signing_urls` and verification codes are sensitive. Do not use or show them.
+- Signing URLs and one-time codes are sensitive; never use or show them. Pass a
+  `verification_code` only to `assinafy_verify_document`, and keep it out of replies.
 
 ### Statuses
 
@@ -193,18 +205,19 @@ Used by `assinafy_create_assignment`, `assinafy_review_signature_request` and `a
 - `Whatsapp` verification needs the WhatsApp channel and a paid plan; the WhatsApp
   notification is charged at the rate returned by the estimate.
 - `DigitalCertificate` signs with the signer's ICP-Brasil A1 or A3 certificate. It needs
-  `method: "virtual"`, the Digital Certificate feature, a CPF or CNPJ already
-  registered on the signer's
-  contact (`government_id` in `assinafy_get_signer`, saved through an authorized
-  create/update contact call or in Assinafy), and the signer alone in its step, so give every signer a
+  `method: "virtual"`, the Digital Certificate feature, a CPF or CNPJ that the account
+  saved on the contact in Assinafy (`government_id` in `assinafy_get_signer`; the MCP
+  does not accept one), and the signer alone in its step, so give every signer a
   `step` when others sign too. Its cost includes certificate signing and notification;
   use the current estimate for the workspace.
   A CPF needs that person's e-CPF (or an e-CNPJ naming them as legal representative);
   a CNPJ needs that company's e-CNPJ.
-- `IdDocumentFaceMatchBasic` requires its account feature and a valid CPF in
-  `government_id`. The signer provides ID photos and liveness in Assinafy. Use
-  `estimate_only` for its per-signer cost. `InReview` is resolved by the account
-  in Assinafy; `pending_identity_review` holds certification until approval.
+- `IdDocumentFaceMatchBasic` requires its account feature and a valid CPF saved on
+  the contact in Assinafy. The signer consents and provides ID photos and liveness on
+  Assinafy's signing page; never ask for or pass biometric data in chat or tool
+  arguments. Use `estimate_only` for its per-signer cost. `InReview` is resolved by
+  the account in Assinafy; `pending_identity_review` holds certification until approval.
+- `verification_method` takes a method name only; no tool accepts identity evidence.
 - Email verification pairs with Email notification, Whatsapp with Whatsapp;
   certificate and biometric verification accept either channel, one per signer.
 
@@ -452,13 +465,15 @@ API: `POST /v1/accounts/{accountId}/documents`, `GET /v1/documents/{documentId}`
 With `estimate_only: true`, also uses `POST /v1/documents/{documentId}/assignments/estimate-cost`; see [cost previews](#cost-previews).
 
 Required: `file_name`, `file_base64`, `signers`
-Optional: `message`, `expires_at`, `max_wait_secs`, `poll_secs`, `account_id`, `estimate_only`
+Optional: `message`, `expires_at`, `max_wait_secs`, `poll_secs`, `account_id`, `estimate_only`, `max_total_credits`
 
 Uploads, waits for processing, creates or reuses each signer by exact email, and sends
 a `virtual` request with Email verification and Email notification. `signers` items
 are `{full_name, email}`; duplicate emails are rejected. `max_wait_secs` is 1–600
 (default 30); `poll_secs` defaults to 2. One call accepts at most 10 signers and
-has an end-to-end deadline of `max_wait_secs` plus two minutes.
+has an end-to-end deadline of `max_wait_secs` plus two minutes. `expires_at` is an
+ISO 8601 date or date-time; `max_total_credits` caps the send at the
+[previewed cost](#cost-previews).
 
 Request:
 
@@ -516,12 +531,13 @@ API: `POST /v1/documents/{documentId}/assignments`
 With `estimate_only: true`, also uses `POST /v1/documents/{documentId}/assignments/estimate-cost`; see [cost previews](#cost-previews).
 
 Required: `document_id`, `method`, `signers`
-Optional: `entries`, `message`, `expires_at`, `copy_receivers`, `estimate_only`
+Optional: `entries`, `message`, `expires_at`, `copy_receivers`, `estimate_only`, `max_total_credits`
 
 `method` is `virtual` (sign the whole document) or `collect` (sign placed fields; needs
 `metadata_ready` and [entries](#collect-entries)). `signers` uses
 [Signer in a request](#signer-in-a-request). `copy_receivers` is a list of signer IDs
-that receive the signed copy without signing. Inspect the document first; if it already
+that receive the signed copy without signing. `max_total_credits` caps the send at the
+[previewed cost](#cost-previews). Inspect the document first; if it already
 has an `assignment`, follow up instead.
 
 `DigitalCertificate` signers require `method: "virtual"`. The tool rejects `collect`
@@ -575,9 +591,10 @@ API: `POST /v1/accounts/{accountId}/templates/{templateId}/documents`
 With `estimate_only: true`, also uses `POST /v1/accounts/{accountId}/templates/{templateId}/documents/estimate-cost`; see [cost previews](#cost-previews).
 
 Required: `template_id`, `signers`
-Optional: `name`, `message`, `expires_at`, `tags`, `editor_fields`, `account_id`, `estimate_only`
+Optional: `name`, `message`, `expires_at`, `tags`, `editor_fields`, `account_id`, `estimate_only`, `max_total_credits`
 
-One `signers` entry per template role:
+One `signers` entry per Signer role; CopyReceiver roles are optional. Editor roles
+take no entry; their values come only from `editor_fields`.
 
 | Field | Required | Values |
 |---|:---:|---|
@@ -586,18 +603,20 @@ One `signers` entry per template role:
 | `full_name`, `email` | one of | New or reused contact (exact email match is reused) |
 | `verification_method` | no | `Email`, `Whatsapp`, `DigitalCertificate`, `IdDocumentFaceMatchBasic` |
 | `notification_methods` | no | At most one: `Email` or `Whatsapp` |
-| `step` | no | Contiguous from 1; all or none |
+| `step` | no | Contiguous from 1; all Signer roles or none; ignored for CopyReceiver roles |
 
 Inline `full_name` and `email` contacts are Email-only. Whatsapp notification or
 verification, `DigitalCertificate` and `IdDocumentFaceMatchBasic` require an
 existing signer `id` whose authorized contact data was prepared first. If one
-entry sets `step`, all entries must; a certificate signer must be alone in its step.
+Signer role sets `step`, all must; a certificate signer must be alone in its step.
+CopyReceiver roles ignore verification, notification and step.
 
-A template containing any placed field uses a `collect` assignment and therefore
-cannot use a `DigitalCertificate` signer. The tool inspects certificate templates
-before cost estimation or creation and returns
+A template with placed signer fields uses a `collect` assignment and cannot use a
+`DigitalCertificate` signer; editor fields alone allow certificate signing. The tool
+reads the template's roles and fields before cost estimation or creation and returns
 `digital_certificate_requires_virtual` without creating contacts or documents,
-sending invitations or charging.
+sending invitations or charging. Assinafy still checks role eligibility, so a later
+failure can leave newly created contacts behind.
 
 `editor_fields` is `[{field_id, value}]` with the placement's `field_id` and a string
 value (validate first with `assinafy_validate_fields`). `tags` are tag names merged with
@@ -615,21 +634,25 @@ Request:
   ],
   "editor_fields": [{"field_id": "c46576879809a1b23d4e5f0f1021", "value": "Acme Ltda"}],
   "tags": ["nda"],
-  "message": "Please sign the NDA"
+  "message": "Please sign the NDA",
+  "max_total_credits": 0.45
 }
 ```
 
-Response: the generated [Document](#document) with `template_id` set and its
-`assignment`.
+Response: the generated [Document](#document) with `template_id` set, initially
+`uploaded` with no `assignment` while Assinafy processes it in the background. Poll
+`assinafy_get_document` with bounded checks for the assignment; never create a
+second assignment while processing is pending.
 
 ### `assinafy_review_signature_request`
 
 API: `GET /v1/documents/{documentId}`, `GET /v1/accounts/{accountId}/signers/{signerId}`
 
 Required: `document_id`, `method`, `signers`
-Optional: `entries`, `message`, `expires_at`, `copy_receivers`
+Optional: `entries`, `message`, `expires_at`, `copy_receivers`, `max_total_credits`
 
-The sending arguments of `assinafy_create_assignment`, without `estimate_only`; sends nothing. MCP Apps hosts show a card whose
+The sending arguments of `assinafy_create_assignment`, without `estimate_only`; sends nothing.
+`max_total_credits` is kept in the echoed `request` and applies when the card sends. MCP Apps hosts show a card whose
 **Send** button rechecks the document and sends exactly the reviewed request.
 
 Request:
@@ -665,7 +688,7 @@ API: `GET /v1/documents/{documentId}`, `GET /v1/accounts/{accountId}/signers/{si
 `GET /v1/accounts/{accountId}/fields`
 
 Required: `document_id`, `signers`
-Optional: `message`, `expires_at`, `copy_receivers`
+Optional: `message`, `expires_at`, `copy_receivers`, `max_total_credits`
 
 `assinafy_create_assignment` arguments without `method`, `entries` and `estimate_only`; the document must be
 `metadata_ready` with no assignment. MCP Apps hosts open a fullscreen editor that sends
@@ -786,12 +809,12 @@ Response:
 API: `POST /v1/accounts/{accountId}/signers`
 
 Required: `full_name`
-Optional: `email`, `whatsapp_phone_number`, `account_id`, `government_id`
+Optional: `email`, `whatsapp_phone_number`, `account_id`
 
 Sends no invitation. Search first to avoid duplicate contacts; Assinafy may reject an
 email that already exists in the workspace.
-`whatsapp_phone_number` is E.164. `government_id` accepts an authorized CPF or CNPJ,
-normalized and validated by Assinafy.
+`whatsapp_phone_number` is E.164. The MCP does not accept a CPF or CNPJ; the account
+saves it on the contact in Assinafy for certificate or biometric signing.
 
 Request:
 
@@ -809,14 +832,12 @@ Response:
 
 API: `PUT /v1/accounts/{accountId}/signers/{signerId}`
 
-Required: `signer_id` and at least one of `full_name`, `email`, `whatsapp_phone_number`, `government_id`
-Optional: `full_name`, `email`, `whatsapp_phone_number`, `account_id`, `government_id`
+Required: `signer_id` and at least one of `full_name`, `email`, `whatsapp_phone_number`
+Optional: `full_name`, `email`, `whatsapp_phone_number`, `account_id`
 
-`government_id` saves an authorized CPF or CNPJ on this contact. The API normalizes
-and validates it. Use a valid CPF before biometric verification, or CPF/CNPJ before
-certificate signing; handle the value as sensitive contact data.
-Only supplied fields change. Send `null` or an empty string to clear `email`,
-`whatsapp_phone_number` or `government_id`; `full_name` cannot be cleared.
+Only supplied fields change. Send `null` or an empty string to clear `email` or
+`whatsapp_phone_number`; `full_name` cannot be cleared. A CPF/CNPJ is saved on the
+contact in Assinafy, not through the MCP.
 `email` and `whatsapp_phone_number` cannot change while that channel is verified on an
 in-flight document (`400` naming the documents). Changing an unverified channel
 invalidates earlier links and codes; resend only after the correction succeeds.
@@ -1028,7 +1049,9 @@ API: `GET /v1/documents/{documentSignatureHash}/verify` (public; no sign-in need
 Required: `hash`
 Optional: none
 
-`hash` is the SHA-1 signature hash printed on the signed document.
+`hash` is the `verification_code` that `assinafy_get_document` returns after
+certification, or the signature hash printed on the certificate page. Pass it
+unchanged; never compute a hash of the PDF or pass a document ID.
 
 Request:
 

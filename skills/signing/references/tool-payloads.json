@@ -21,7 +21,7 @@
           },
           "per_page": {
             "type": "integer",
-            "description": "number of results per page (max 100)"
+            "description": "number of results per page (API caps at 50)"
           },
           "search": {
             "type": "string",
@@ -858,7 +858,7 @@
           },
           "expires_at": {
             "type": "string",
-            "description": "assignment expiry timestamp in RFC 3339 format"
+            "description": "assignment expiry as an ISO 8601 date or date-time"
           },
           "max_wait_secs": {
             "type": "integer",
@@ -867,6 +867,11 @@
           "poll_secs": {
             "type": "integer",
             "description": "polling interval in seconds (default 2; cannot exceed max_wait_secs)"
+          },
+          "max_total_credits": {
+            "type": "number",
+            "description": "maximum credits allowed for sending; use total_credits from the latest estimate",
+            "minimum": 0
           },
           "estimate_only": {
             "type": "boolean",
@@ -934,7 +939,8 @@
         "expires_at": "2030-01-02T00:00:00Z",
         "max_wait_secs": 1,
         "poll_secs": 1,
-        "estimate_only": false
+        "estimate_only": false,
+        "max_total_credits": 0.5
       },
       "responseExample": {
         "document": {
@@ -1150,7 +1156,7 @@
     },
     {
       "name": "assinafy_create_assignment",
-      "description": "Request signatures on a document. Use `method: virtual` to sign without input fields, or `method: collect` to place input fields on specific pages. DigitalCertificate signers require `method: virtual`; other methods fail with code `digital_certificate_requires_virtual`.\n\nFor **virtual**, the document may be in `uploaded`, `metadata_processing` or `metadata_ready`; it is promoted to `pending_signature` automatically once metadata processing completes. For **collect**, the document must be in `metadata_ready` (fields reference specific pages).\n\n`step` controls signing order: signers sharing a step sign in parallel, and the next step is notified only after the previous step completes. If supplied, every signer must supply it and values must be contiguous starting at 1. Obtain signer IDs from assinafy_list_signers or assinafy_create_signer and page IDs from assinafy_get_document. This sends signing invitations. Check with assinafy_get_document that no assignment exists first; this can consume credits.",
+      "description": "Request signatures on a document. Use `method: virtual` to sign without input fields, or `method: collect` to place input fields on specific pages. DigitalCertificate signers require `method: virtual`; other methods fail with code `digital_certificate_requires_virtual`.\n\nFor **virtual**, the document may be in `uploaded`, `metadata_processing` or `metadata_ready`; it is promoted to `pending_signature` automatically once metadata processing completes. For **collect**, the document must be in `metadata_ready` (fields reference specific pages).\n\n`step` controls signing order: signers sharing a step sign in parallel, and the next step is notified only after the previous step completes. If supplied, every signer must supply it and values must be contiguous starting at 1. Obtain signer IDs from assinafy_list_signers or assinafy_create_signer and page IDs from assinafy_get_document. This sends signing invitations. Verification settings select a method only. This tool does not accept biometric data; never request or submit it in chat or tool arguments. Any biometric verification occurs directly between the signer and Assinafy on its signing page, with the signer's consent. Check with assinafy_get_document that no assignment exists first; this can consume credits.",
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": false,
@@ -1269,8 +1275,12 @@
           },
           "expires_at": {
             "type": "string",
-            "description": "ISO 8601; default is no expiration. Must be at least one hour in the future.",
-            "format": "date-time"
+            "description": "ISO 8601; default is no expiration. Must be at least one hour in the future."
+          },
+          "max_total_credits": {
+            "type": "number",
+            "description": "Maximum credits allowed for sending; use total_credits from the latest estimate. A higher cost returns CreditCeilingExceeded without charging.",
+            "minimum": 0
           },
           "message": {
             "type": "string",
@@ -1313,7 +1323,7 @@
                 },
                 "verification_method": {
                   "type": "string",
-                  "description": "How the signer's identity is verified before signing. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ in `government_id`, must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` verifies the signer from a photo of their government ID, a photo of them holding it and a liveness check — it requires the ID Document + Face Match feature, the signer must have a valid CPF in `government_id`, and is charged a per-signer fee. Omit to default to `Email`.",
+                  "description": "Verification method name only; no identity evidence is accepted by this tool. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` selects biometric verification performed by the signer directly on Assinafy's signing page, with consent there; do not ask for or submit biometric data in chat or tool arguments. It requires the ID Document + Face Match feature and a valid CPF that the account saved on the contact in Assinafy, and is charged a per-signer fee. Omit to default to `Email`.",
                   "enum": [
                     "Email",
                     "Whatsapp",
@@ -1423,7 +1433,8 @@
             "step": 1,
             "verification_method": "Email"
           }
-        ]
+        ],
+        "max_total_credits": 0.5
       },
       "responseExample": {
         "resource": "Example",
@@ -1549,7 +1560,7 @@
     },
     {
       "name": "assinafy_create_document_from_template",
-      "description": "Generate a document from a saved template and invite one signer per role, by signer ID or full name and email. Find roles with assinafy_list_templates and validate editor_fields values with assinafy_validate_fields first. DigitalCertificate signers require a virtual template without placed fields. This sends invitations and can consume credits.",
+      "description": "Generate a document from a saved template and invite each Signer role, with optional CopyReceiver roles, by signer ID or full name and email. Editor roles use only editor_fields. Find roles with assinafy_list_templates and validate editor_fields values with assinafy_validate_fields first. DigitalCertificate signers require a template without placed signer fields. This sends invitations and can consume credits. Verification settings select a method only. This tool does not accept biometric data; never request or submit it in chat or tool arguments. Any biometric verification occurs directly between the signer and Assinafy on its signing page, with the signer's consent.",
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": false,
@@ -1590,7 +1601,7 @@
                 },
                 "verification_method": {
                   "type": "string",
-                  "description": "Email (default), Whatsapp, DigitalCertificate (A1/A3, virtual templates without placed fields only), or IdDocumentFaceMatchBasic (ID photo and liveness)"
+                  "description": "Verification method name only: Email (default), Whatsapp, DigitalCertificate (A1/A3, templates without placed signer fields only), or IdDocumentFaceMatchBasic (biometric verification performed by the signer directly on Assinafy's signing page, with consent there). No identity evidence is accepted; do not ask for or submit biometric data in chat or tool arguments"
                 },
                 "notification_methods": {
                   "type": [
@@ -1607,7 +1618,7 @@
                     "null",
                     "integer"
                   ],
-                  "description": "signing order, contiguous from 1; all signers must set it if any does"
+                  "description": "signing order, contiguous from 1; all Signer roles must set it if any does; CopyReceiver roles ignore it"
                 }
               },
               "required": [
@@ -1615,7 +1626,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "one signer per template role, each by ID or by name and email"
+            "description": "one entry per Signer role and optional CopyReceiver roles; Editor roles use editor_fields"
           },
           "name": {
             "type": "string",
@@ -1627,7 +1638,7 @@
           },
           "expires_at": {
             "type": "string",
-            "description": "assignment expiry in RFC 3339 format"
+            "description": "assignment expiry as an ISO 8601 date or date-time"
           },
           "editor_fields": {
             "type": [
@@ -1667,6 +1678,11 @@
           "account_id": {
             "type": "string",
             "description": "account ID; uses request routing if omitted"
+          },
+          "max_total_credits": {
+            "type": "number",
+            "description": "maximum credits allowed for sending; use total_credits from the latest estimate",
+            "minimum": 0
           },
           "estimate_only": {
             "type": "boolean",
@@ -1728,135 +1744,21 @@
           "Example"
         ],
         "account_id": "example_account_id",
-        "estimate_only": false
+        "estimate_only": false,
+        "max_total_credits": 0.5
       },
       "responseExample": {
-        "resource": "Example",
-        "id": "example_id",
+        "id": "example_document_id",
         "account_id": "example_account_id",
         "template_id": "example_template_id",
-        "name": "Example",
-        "status": "certificated",
-        "artifacts": {
-          "original": "Example",
-          "thumbnail": "Example",
-          "certificated": "Example",
-          "certificate-page": "Example",
-          "pades": "Example",
-          "bundle": "Example"
-        },
-        "is_closed": true,
-        "signing_url": "Example",
-        "decline_reason": "Example",
-        "declined_by": {
-          "resource": "Example",
-          "id": "example_id",
-          "full_name": "Example Signer",
-          "email": "signer@example.invalid",
-          "whatsapp_phone_number": "+15005550006",
-          "government_id": "52998224725",
-          "has_accepted_terms": true
-        },
-        "tags": [
-          {
-            "id": "example_id",
-            "name": "Example"
-          }
-        ],
-        "assignment": {
-          "resource": "Example",
-          "id": "example_id",
-          "sender_email": "signer@example.invalid",
-          "method": "virtual",
-          "expires_at": "2030-01-01T00:00:00Z",
-          "message": "Example",
-          "signers": [
-            {
-              "resource": "Example",
-              "id": "example_id",
-              "full_name": "Example Signer",
-              "email": "signer@example.invalid",
-              "whatsapp_phone_number": "+15005550006",
-              "government_id": "52998224725",
-              "has_accepted_terms": true,
-              "verification_method": "Email",
-              "notification_methods": [
-                "Email"
-              ],
-              "step": 1,
-              "notified": true,
-              "identity_verification_status": "Pending",
-              "completed": true,
-              "notification_history": [
-                {
-                  "event": "Example",
-                  "status": "sent",
-                  "error_code": "Example",
-                  "error_message": "Example",
-                  "sent_at": "2030-01-01T00:00:00Z",
-                  "failed_at": "2030-01-01T00:00:00Z"
-                }
-              ]
-            }
-          ],
-          "copy_receivers": [
-            {}
-          ],
-          "items": [
-            {
-              "id": "example_id",
-              "page": {
-                "id": "example_id",
-                "number": 1,
-                "height": 1650,
-                "width": 1275,
-                "download_url": "Example"
-              },
-              "signer": {},
-              "field": {},
-              "display_settings": "Example",
-              "value": "Example",
-              "completed": true
-            }
-          ],
-          "summary": {
-            "signer_count": 1,
-            "completed_count": 1,
-            "signers": [
-              {}
-            ]
-          },
-          "signing_urls": [
-            {
-              "signer_id": "example_signer_id",
-              "url": "https://example.invalid/webhooks/assinafy"
-            }
-          ]
-        },
-        "pages": [
-          {
-            "id": "example_id",
-            "number": 1,
-            "height": 1650,
-            "width": 1275,
-            "download_url": "Example"
-          }
-        ],
+        "name": "Example contract",
+        "status": "uploaded",
+        "is_closed": false,
+        "artifacts": {},
         "created_at": "2030-01-01T00:00:00Z",
         "updated_at": "2030-01-01T00:00:00Z",
-        "activities": [
-          {
-            "id": 1,
-            "event": "Example",
-            "message": "Example",
-            "payload": {},
-            "origin": {
-              "ip": "Example",
-              "user-agent": "Example"
-            },
-            "created_at": "2030-01-01T00:00:00Z"
-          }
-        ]
+        "verification_code": null,
+        "verification_url": null
       },
       "api": {
         "method": "POST",
@@ -2173,7 +2075,7 @@
           },
           "per_page": {
             "type": "integer",
-            "description": "Records per page (max 100).",
+            "description": "Records per page (API caps at 50).",
             "minimum": 1,
             "maximum": 100
           },
@@ -2304,10 +2206,6 @@
             "type": "string",
             "minLength": 1
           },
-          "government_id": {
-            "type": "string",
-            "description": "Signer's CPF (11 digits) or CNPJ (14 characters; may be alphanumeric). Formatting is accepted and the value is normalized on save. Required before the signer can use a verification method that identifies them by CPF."
-          },
           "whatsapp_phone_number": {
             "type": "string",
             "description": "E.164; normalized on save."
@@ -2325,7 +2223,6 @@
         "account_id": "example_account_id",
         "email": "signer@example.invalid",
         "full_name": "Example Signer",
-        "government_id": "52998224725",
         "whatsapp_phone_number": "+15005550006"
       },
       "responseExample": {
@@ -2344,7 +2241,7 @@
     },
     {
       "name": "assinafy_update_signer",
-      "description": "Update a signer's information. Only supplied fields change; send `null` or an empty string to clear `email`, `whatsapp_phone_number`, or `government_id`.\n\n**Verification integrity:** `email` / `whatsapp_phone_number` cannot be changed while the signer has verified that channel on an in-flight (not yet certificated) document — the response is `400` naming the offending document(s). Already-certificated documents do not block updates. Changing a channel that has *unverified* in-flight requests rotates their access/verification codes (invalidating previously sent links/OTPs); use the resend endpoint to redeliver. `full_name` can always be updated.",
+      "description": "Update a signer's information. Only supplied fields change; send `null` or an empty string to clear `email` or `whatsapp_phone_number`.\n\n**Verification integrity:** `email` / `whatsapp_phone_number` cannot be changed while the signer has verified that channel on an in-flight (not yet certificated) document — the response is `400` naming the offending document(s). Already-certificated documents do not block updates. Changing a channel that has *unverified* in-flight requests rotates their access/verification codes (invalidating previously sent links/OTPs); use the resend endpoint to redeliver. `full_name` can always be updated.",
       "annotations": {
         "destructiveHint": true,
         "idempotentHint": false,
@@ -2380,13 +2277,6 @@
             "type": "string",
             "minLength": 1
           },
-          "government_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Signer's CPF (11 digits) or CNPJ (14 characters; may be alphanumeric). Formatting is accepted and the value is normalized on save. Required before the signer can use a verification method that identifies them by CPF. Null/empty clears it."
-          },
           "signer_id": {
             "type": "string",
             "description": "The signer ID.",
@@ -2419,11 +2309,6 @@
             "required": [
               "whatsapp_phone_number"
             ]
-          },
-          {
-            "required": [
-              "government_id"
-            ]
           }
         ]
       },
@@ -2434,7 +2319,6 @@
         "account_id": "example_account_id",
         "email": "signer@example.invalid",
         "full_name": "Example Signer",
-        "government_id": "52998224725",
         "signer_id": "example_signer_id",
         "whatsapp_phone_number": "+15005550006"
       },
@@ -3028,7 +2912,7 @@
     },
     {
       "name": "assinafy_verify_document",
-      "description": "Verify a signed document using its actual Assinafy SHA-1 signature hash. Public lookup; requires no workspace connection and sends no credential upstream.",
+      "description": "Verify a signed document using its verification_code from assinafy_get_document or the signature hash printed on the signed document. Public lookup; requires no workspace connection and sends no credential upstream.",
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": true,
@@ -3041,7 +2925,7 @@
         "properties": {
           "hash": {
             "type": "string",
-            "description": "SHA-1 signature hash of the signed document"
+            "description": "Assinafy verification_code from the certificated document, or its signature hash"
           }
         },
         "required": [
@@ -3155,7 +3039,7 @@
     },
     {
       "name": "assinafy_review_signature_request",
-      "description": "Preview an assinafy_create_assignment call without sending anything: same arguments, checked against the document and signers. Use it when the user wants to review before sending. Apps-capable hosts render a card whose Send button performs the request; other clients get the summary as text, and the request is sent only after the user confirms.",
+      "description": "Preview an assinafy_create_assignment call without sending anything: same arguments, checked against the document and signers. Use it when the user wants to review before sending. Apps-capable hosts render a card whose Send button performs the request; other clients get the summary as text, and the request is sent only after the user confirms. Verification settings select a method only. This tool does not accept biometric data; never request or submit it in chat or tool arguments. Any biometric verification occurs directly between the signer and Assinafy on its signing page, with the signer's consent.",
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": true,
@@ -3270,8 +3154,12 @@
           },
           "expires_at": {
             "type": "string",
-            "description": "ISO 8601; default is no expiration. Must be at least one hour in the future.",
-            "format": "date-time"
+            "description": "ISO 8601; default is no expiration. Must be at least one hour in the future."
+          },
+          "max_total_credits": {
+            "type": "number",
+            "description": "Maximum credits allowed for sending; use total_credits from the latest estimate. A higher cost returns CreditCeilingExceeded without charging.",
+            "minimum": 0
           },
           "message": {
             "type": "string",
@@ -3314,7 +3202,7 @@
                 },
                 "verification_method": {
                   "type": "string",
-                  "description": "How the signer's identity is verified before signing. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ in `government_id`, must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` verifies the signer from a photo of their government ID, a photo of them holding it and a liveness check — it requires the ID Document + Face Match feature, the signer must have a valid CPF in `government_id`, and is charged a per-signer fee. Omit to default to `Email`.",
+                  "description": "Verification method name only; no identity evidence is accepted by this tool. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` selects biometric verification performed by the signer directly on Assinafy's signing page, with consent there; do not ask for or submit biometric data in chat or tool arguments. It requires the ID Document + Face Match feature and a valid CPF that the account saved on the contact in Assinafy, and is charged a per-signer fee. Omit to default to `Email`.",
                   "enum": [
                     "Email",
                     "Whatsapp",
@@ -3432,7 +3320,7 @@
                       "type": "string"
                     },
                     "verification_method": {
-                      "description": "How the signer's identity is verified before signing. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ in `government_id`, must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` verifies the signer from a photo of their government ID, a photo of them holding it and a liveness check — it requires the ID Document + Face Match feature, the signer must have a valid CPF in `government_id`, and is charged a per-signer fee. Omit to default to `Email`.",
+                      "description": "Verification method name only; no identity evidence is accepted by this tool. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` selects biometric verification performed by the signer directly on Assinafy's signing page, with consent there; do not ask for or submit biometric data in chat or tool arguments. It requires the ID Document + Face Match feature and a valid CPF that the account saved on the contact in Assinafy, and is charged a per-signer fee. Omit to default to `Email`.",
                       "type": "string",
                       "enum": [
                         "Email",
@@ -3581,6 +3469,11 @@
               "estimate_only": {
                 "type": "boolean",
                 "description": "Preview cost and balances without creating an assignment or notifying anyone."
+              },
+              "max_total_credits": {
+                "type": "number",
+                "description": "Maximum credits allowed for sending; use total_credits from the latest estimate. A higher cost returns CreditCeilingExceeded without charging.",
+                "minimum": 0
               }
             },
             "additionalProperties": false,
@@ -3656,7 +3549,8 @@
             "step": 1,
             "verification_method": "Email"
           }
-        ]
+        ],
+        "max_total_credits": 0.5
       },
       "responseExample": {
         "view": "review",
@@ -3700,7 +3594,7 @@
     },
     {
       "name": "assinafy_place_fields",
-      "description": "Open a visual editor to place signature, initials, date and input fields on a metadata_ready document, then send it with method collect. Takes the assinafy_create_assignment arguments except method and entries. Sends nothing by itself: in apps-capable hosts the user places fields and presses Send; other clients get page sizes and field IDs as text to build entries.",
+      "description": "Open a visual editor to place signature, initials, date and input fields on a metadata_ready document, then send it with method collect. Takes the assinafy_create_assignment arguments except method and entries. Sends nothing by itself: in apps-capable hosts the user places fields and presses Send; other clients get page sizes and field IDs as text to build entries. Verification settings select a method only. This tool does not accept biometric data; never request or submit it in chat or tool arguments. Any biometric verification occurs directly between the signer and Assinafy on its signing page, with the signer's consent.",
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": true,
@@ -3725,8 +3619,12 @@
           },
           "expires_at": {
             "type": "string",
-            "description": "ISO 8601; default is no expiration. Must be at least one hour in the future.",
-            "format": "date-time"
+            "description": "ISO 8601; default is no expiration. Must be at least one hour in the future."
+          },
+          "max_total_credits": {
+            "type": "number",
+            "description": "Maximum credits allowed for sending; use total_credits from the latest estimate. A higher cost returns CreditCeilingExceeded without charging.",
+            "minimum": 0
           },
           "message": {
             "type": "string",
@@ -3761,7 +3659,7 @@
                 },
                 "verification_method": {
                   "type": "string",
-                  "description": "How the signer's identity is verified before signing. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ in `government_id`, must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` verifies the signer from a photo of their government ID, a photo of them holding it and a liveness check — it requires the ID Document + Face Match feature, the signer must have a valid CPF in `government_id`, and is charged a per-signer fee. Omit to default to `Email`.",
+                  "description": "Verification method name only; no identity evidence is accepted by this tool. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` selects biometric verification performed by the signer directly on Assinafy's signing page, with consent there; do not ask for or submit biometric data in chat or tool arguments. It requires the ID Document + Face Match feature and a valid CPF that the account saved on the contact in Assinafy, and is charged a per-signer fee. Omit to default to `Email`.",
                   "enum": [
                     "Email",
                     "Whatsapp",
@@ -3906,7 +3804,7 @@
                       "type": "string"
                     },
                     "verification_method": {
-                      "description": "How the signer's identity is verified before signing. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ in `government_id`, must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` verifies the signer from a photo of their government ID, a photo of them holding it and a liveness check — it requires the ID Document + Face Match feature, the signer must have a valid CPF in `government_id`, and is charged a per-signer fee. Omit to default to `Email`.",
+                      "description": "Verification method name only; no identity evidence is accepted by this tool. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` selects biometric verification performed by the signer directly on Assinafy's signing page, with consent there; do not ask for or submit biometric data in chat or tool arguments. It requires the ID Document + Face Match feature and a valid CPF that the account saved on the contact in Assinafy, and is charged a per-signer fee. Omit to default to `Email`.",
                       "type": "string",
                       "enum": [
                         "Email",
@@ -4055,6 +3953,11 @@
               "estimate_only": {
                 "type": "boolean",
                 "description": "Preview cost and balances without creating an assignment or notifying anyone."
+              },
+              "max_total_credits": {
+                "type": "number",
+                "description": "Maximum credits allowed for sending; use total_credits from the latest estimate. A higher cost returns CreditCeilingExceeded without charging.",
+                "minimum": 0
               }
             },
             "additionalProperties": false,
@@ -4107,7 +4010,8 @@
             "step": 1,
             "verification_method": "Email"
           }
-        ]
+        ],
+        "max_total_credits": 0.5
       },
       "responseExample": {
         "view": "place",
@@ -4188,7 +4092,7 @@
           },
           "counterparty": {
             "type": "string",
-            "description": "Part of the counterparty name, or its exact CPF/CNPJ."
+            "description": "Part of the counterparty name."
           },
           "document_id": {
             "type": "string",
@@ -4232,7 +4136,7 @@
           },
           "per_page": {
             "type": "integer",
-            "description": "Records per page (max 100).",
+            "description": "Records per page (API caps at 50).",
             "minimum": 1,
             "maximum": 100
           },
@@ -4274,7 +4178,7 @@
               },
               "counterparty": {
                 "type": "string",
-                "description": "Part of the counterparty name, or its exact CPF/CNPJ."
+                "description": "Part of the counterparty name."
               },
               "end_date_from": {
                 "type": "string",
@@ -4314,7 +4218,7 @@
               },
               "per_page": {
                 "type": "integer",
-                "description": "Records per page (max 100).",
+                "description": "Records per page (API caps at 50).",
                 "minimum": 1,
                 "maximum": 100
               },
@@ -4424,7 +4328,7 @@
               },
               "counterparty": {
                 "type": "string",
-                "description": "Part of the counterparty name, or its exact CPF/CNPJ."
+                "description": "Part of the counterparty name."
               },
               "document_id": {
                 "type": "string",
@@ -4510,7 +4414,7 @@
                   },
                   "counterparty": {
                     "type": "string",
-                    "description": "Part of the counterparty name, or its exact CPF/CNPJ."
+                    "description": "Part of the counterparty name."
                   },
                   "end_date_from": {
                     "type": "string",
@@ -4779,13 +4683,6 @@
                 "description": "Emoji are kept; other characters outside the 3-byte range are dropped.",
                 "maxLength": 255
               },
-              "counterparty_taxpayer_id": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "A valid CPF or CNPJ, formatted or not."
-              },
               "currency": {
                 "type": [
                   "string",
@@ -4867,7 +4764,7 @@
               },
               "relation_type": {
                 "type": "string",
-                "description": "Required on the first link. `amendment` may change `value`, `currency`, `start_date` (effective from, display only), `end_date`, `auto_renew`, `renewal_term_months`, `notice_period_days`, `counterparty_name`, `counterparty_taxpayer_id` and `metadata`; `renewal` only `end_date` and `value`; `termination` only `end_date` (the effective date).",
+                "description": "Required on the first link. `amendment` may change `value`, `currency`, `start_date` (effective from, display only), `end_date`, `auto_renew`, `renewal_term_months`, `notice_period_days`, `counterparty_name` and `metadata`; `renewal` only `end_date` and `value`; `termination` only `end_date` (the effective date).",
                 "enum": [
                   "amendment",
                   "renewal",
@@ -4928,11 +4825,6 @@
               {
                 "required": [
                   "counterparty_name"
-                ]
-              },
-              {
-                "required": [
-                  "counterparty_taxpayer_id"
                 ]
               },
               {
@@ -5045,13 +4937,6 @@
                     "description": "Emoji are kept; other characters outside the 3-byte range are dropped.",
                     "maxLength": 255
                   },
-                  "counterparty_taxpayer_id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "A valid CPF or CNPJ, formatted or not."
-                  },
                   "currency": {
                     "type": [
                       "string",
@@ -5133,7 +5018,7 @@
                   },
                   "relation_type": {
                     "type": "string",
-                    "description": "Required on the first link. `amendment` may change `value`, `currency`, `start_date` (effective from, display only), `end_date`, `auto_renew`, `renewal_term_months`, `notice_period_days`, `counterparty_name`, `counterparty_taxpayer_id` and `metadata`; `renewal` only `end_date` and `value`; `termination` only `end_date` (the effective date).",
+                    "description": "Required on the first link. `amendment` may change `value`, `currency`, `start_date` (effective from, display only), `end_date`, `auto_renew`, `renewal_term_months`, `notice_period_days`, `counterparty_name` and `metadata`; `renewal` only `end_date` and `value`; `termination` only `end_date` (the effective date).",
                     "enum": [
                       "amendment",
                       "renewal",
@@ -5194,11 +5079,6 @@
                   {
                     "required": [
                       "counterparty_name"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "counterparty_taxpayer_id"
                     ]
                   },
                   {

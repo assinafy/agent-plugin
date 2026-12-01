@@ -4,6 +4,24 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-11-30
+
+### Added
+
+- Signature sends, review cards and field-placement cards accept a credit ceiling taken
+  from the latest cost preview; a higher price is refused without charging.
+
+### Changed
+
+- Template sends fill Signer roles, optional copy receivers and Editor fields; a
+  template is returned before its signature request is ready.
+- Certificate templates may contain editor fields; only placed signer fields block them.
+- Signed documents are verified with their verification code or printed signature hash.
+- Certificate and biometric signing use the CPF/CNPJ saved on the contact in Assinafy;
+  contacts and contract terms no longer take a CPF/CNPJ through the assistant.
+- Biometric checks happen only on Assinafy's signing page; the assistant never handles
+  ID photos or face data.
+
 ## [1.3.2] - 2026-11-11
 
 ### Changed

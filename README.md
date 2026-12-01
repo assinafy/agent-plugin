@@ -66,18 +66,18 @@ Reconecte para mudar de workspace. A verificação pública de hash dispensa aut
    25 MiB. O upload sozinho não envia convites. Aguarde `metadata_ready` para posicionar campos.
 2. **Prepare os destinatários.** Reutilize contatos ou crie os autorizados. Escolha a verificação,
    um canal de notificação compatível por signatário, a ordem e os destinatários de cópia.
-   Salve um CPF/CNPJ autorizado antes da assinatura com certificado; biometria exige CPF válido.
+   O CPF/CNPJ exigido por certificado ou biometria (CPF válido) é salvo no contato na Assinafy.
 3. **Escolha a origem.** Para um PDF novo e até 10 signatários por e-mail, use
    `assinafy_send_pdf_for_signature`. Para outros métodos, ordem ou cópias, faça o upload e
    use `assinafy_create_assignment`. Para modelos, identifique papéis e campos, valide os valores
    e use `assinafy_create_document_from_template`. Contatos informados no pedido de modelo usam
-   apenas Email; outros métodos exigem IDs salvos. Modelos com certificado não podem ter campos posicionados.
+   apenas Email; outros métodos exigem IDs salvos. Modelos com certificado não podem ter campos de signatário.
 4. **Consulte o custo e envie.** Use `estimate_only: true` na ferramenta de PDF, solicitação,
-   modelo ou lembrete para obter custos atuais, saldos e bloqueios. A prévia de PDF mantém
-   o documento carregado; reutilize seu ID para enviar. Outras prévias não criam registros
-   nem mensagens. Estimativas não reservam créditos. Um pedido explícito autoriza o envio;
-   se você pedir revisão, o assistente aguarda confirmação. Os cartões de revisão e campos
-   enviam pelos seus controles e não aceitam `estimate_only`.
+   modelo ou lembrete para obter custos, saldos e bloqueios. A prévia de PDF mantém o documento
+   carregado; reutilize seu ID. Outras prévias não criam registros nem mensagens. Nenhuma reserva
+   créditos; `max_total_credits` limita o envio ao valor estimado (`CreditCeilingExceeded` não
+   cobra nada). Um pedido explícito autoriza o envio; se você pedir revisão, o assistente aguarda
+   confirmação. Os cartões de revisão e campos enviam pelos seus controles, sem `estimate_only`.
 5. **O destinatário assina.** O convite abre a Assinafy. A pessoa aceita os termos, verifica
    a identidade com código por e-mail/WhatsApp, certificado A1/A3 ou fotos do documento e
    prova de vida, revisa o documento, preenche campos e assina ou recusa. O assistente não
@@ -93,8 +93,8 @@ Reconecte para mudar de workspace. A verificação pública de hash dispensa aut
    `pending_identity_review` aguarda aprovação. A rejeição cancela e envia avisos de cancelamento.
 8. **Baixe e verifique.** Baixe o artefato `certificated` quando disponível. Outros artefatos
    são `original`, `certificate-page`, `bundle` e `pades`; imagens de páginas têm ferramenta
-   própria. Salve resultados binários em arquivos. Verifique publicamente o hash impresso;
-   `verified_at` indica a hora da consulta, não a da assinatura ou certificação.
+   própria. Salve resultados binários em arquivos. Verifique o `verification_code` ou o hash impresso;
+   `verified_at` é a hora da consulta.
 9. **Recupere ou exclua.** Escritas não são repetidas automaticamente. Se um envio composto
    falhar após o upload, inspecione o documento mantido e continue com ele. Exclua somente
    quando solicitado e em estado permitido. Se não for possível prorrogar um pedido vencido,
@@ -160,7 +160,7 @@ e [schemas completos de entrada e resposta](skills/signing/references/tool-paylo
 | Contratos | `browse_contracts`, `update_contract` |
 
 Listas normalmente retornam 20 registros, com limite de 50 na API; siga os metadados retornados.
-Criação de modelos, envelopes, assinatura incorporada, teto de gastos, webhooks, análise de identidade
+Criação de modelos, envelopes, assinatura incorporada, envios agendados, webhooks, análise de identidade
 e administração são [recursos da API REST / Assinafy](https://api.assinafy.com.br/v1/docs),
 não ferramentas ou argumentos adicionais deste plugin. Planos pagos permitem até três endpoints
 de webhook; salve os segredos de assinatura ao criá-los. Webhooks da conta são independentes de MCP Events.

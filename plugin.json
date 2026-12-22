@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "assinafy",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Send documents for legally valid e-signature in Brazil: upload PDFs or use saved templates, preview signing costs, request signatures by Email, WhatsApp, biometric ID verification or ICP-Brasil digital certificate (A1/A3), track signers, send reminders, download certified PDFs and verify signatures. Manage contract terms, amendments, renewals and lifecycle reminders. Connects to the hosted Assinafy MCP server with OAuth 2.1.",
   "author": {
     "name": "Assinafy",
@@ -104,7 +104,7 @@
         "commerce_description": "Assinafy does not sell products or process payments through the plugin. Signature requests use the connected workspace's plan allowance and credits."
       },
       "publication": {
-        "release_notes": "Version 1.4.0. Cap signature sends at the previewed credit cost, send templates with Editor and copy roles, and verify signed documents by verification code. CPF/CNPJ for certificate and biometric signing is saved in Assinafy. Uses MCP server v3.7.2 with 29 tools.",
+        "release_notes": "Version 1.4.1. Check copy recipients and reminder eligibility, distinguish delivery from opens, and identify verified documents erased by retention. Uses MCP server v3.7.3 with 29 tools.",
         "translations": {
           "pt-BR": {
             "subtitle": "Assinatura eletrônica com IA",

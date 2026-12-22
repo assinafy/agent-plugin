@@ -4,6 +4,17 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-22
+
+### Fixed
+
+- Requests that require copies use a template with a copy role or direct the sender
+  to Assinafy before sending. The assistant checks who was included.
+- Reminder guidance accounts for deadlines, delivery failures and automatic email opens.
+- Deletion guidance explains cancellation notices during signing and identity review.
+- Verification results distinguish erased files from invalid signatures. Field and
+  contact results cover choice options and signer language.
+
 ## [1.4.0] - 2026-11-30
 
 ### Added
@@ -130,6 +141,8 @@ All notable changes to this plugin are documented here. The format follows
 - README in Portuguese and English covering installation, sign-in, the complete
   signing flow, signer experience, troubleshooting and other MCP clients.
 
+[1.4.1]: https://github.com/assinafy/agent-plugin/releases/tag/assinafy--v1.4.1
+[1.4.0]: https://github.com/assinafy/agent-plugin/releases/tag/assinafy--v1.4.0
 [1.3.2]: https://github.com/assinafy/agent-plugin/releases/tag/assinafy--v1.3.2
 [1.3.1]: https://github.com/assinafy/agent-plugin/releases/tag/assinafy--v1.3.1
 [1.3.0]: https://github.com/assinafy/agent-plugin/releases/tag/assinafy--v1.3.0

@@ -1,6 +1,6 @@
 {
   "source": "https://api.assinafy.com.br/v1/docs/openapi.json",
-  "description": "MCP arguments and structuredContent schemas. REST envelopes are unwrapped; lists retain data and optional pagination meta. Optional fields depend on resource state. Examples use synthetic contacts.",
+  "description": "MCP arguments and structuredContent schemas. Resolve local references from this file. Lists keep data and optional pagination meta. Request and response examples are paired, including additional examples by index. Contacts and IDs are synthetic. Supply the actual PDF in place of <BASE64_PDF>. Returned links are sensitive.",
   "tools": [
     {
       "name": "assinafy_list_documents",
@@ -62,153 +62,128 @@
           "meta": {
             "$ref": "#/$defs/PaginationMeta"
           }
-        }
+        },
+        "required": [
+          "data"
+        ]
       },
       "requestExample": {
-        "page": 1,
-        "per_page": 1,
-        "search": "Example",
-        "sort": "-updated_at",
         "status": "pending_signature",
-        "method": "virtual",
-        "tags": "Example",
-        "account_id": "example_account_id"
+        "search": "Contrato",
+        "sort": "-updated_at",
+        "per_page": 20
       },
       "responseExample": {
         "data": [
           {
-            "resource": "Example",
-            "id": "example_id",
-            "account_id": "example_account_id",
-            "template_id": "example_template_id",
-            "name": "Example",
-            "status": "certificated",
+            "id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+            "account_id": "1a2b3c4d5e6f708192a3b4c5d6e7",
+            "name": "Contrato de Servicos.pdf",
+            "status": "pending_signature",
             "artifacts": {
-              "original": "Example",
-              "thumbnail": "Example",
-              "certificated": "Example",
-              "certificate-page": "Example",
-              "pades": "Example",
-              "bundle": "Example"
+              "original": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/thumbnail"
             },
-            "is_closed": true,
-            "signing_url": "Example",
-            "decline_reason": "Example",
-            "declined_by": {
-              "resource": "Example",
-              "id": "example_id",
-              "full_name": "Example Signer",
-              "email": "signer@example.invalid",
-              "whatsapp_phone_number": "+15005550006",
-              "government_id": "52998224725",
-              "has_accepted_terms": true
-            },
-            "tags": [
+            "pages": [
               {
-                "id": "example_id",
-                "name": "Example"
+                "id": "2a0b1c2d3e4f5061728394a5b6c7",
+                "number": 1,
+                "height": 1651,
+                "width": 1275,
+                "download_url": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/pages/2a0b1c2d3e4f5061728394a5b6c7/download"
               }
             ],
+            "signing_url": "<SIGNING_URL>",
+            "verification_code": null,
+            "verification_url": null,
             "assignment": {
-              "resource": "Example",
-              "id": "example_id",
-              "sender_email": "signer@example.invalid",
+              "id": "3b0c1d2e3f405162738495a6b7c8",
+              "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+              "created_at": "2026-10-10T13:42:38Z",
+              "sender_email": "sender@example.com",
               "method": "virtual",
-              "expires_at": "2030-01-01T00:00:00Z",
-              "message": "Example",
+              "expires_at": "2026-12-31T23:59:59Z",
+              "message": "Please sign",
               "signers": [
                 {
-                  "resource": "Example",
-                  "id": "example_id",
-                  "full_name": "Example Signer",
-                  "email": "signer@example.invalid",
-                  "whatsapp_phone_number": "+15005550006",
-                  "government_id": "52998224725",
-                  "has_accepted_terms": true,
+                  "id": "4c0d1e2f30415263748596a7b8c9",
+                  "full_name": "Ana Example",
+                  "email": "ana@example.com",
+                  "has_accepted_terms": false,
                   "verification_method": "Email",
                   "notification_methods": [
                     "Email"
                   ],
                   "step": 1,
                   "notified": true,
-                  "identity_verification_status": "Pending",
-                  "completed": true,
+                  "completed": false,
                   "notification_history": [
                     {
-                      "event": "Example",
+                      "event": "signature_request",
                       "status": "sent",
-                      "error_code": "Example",
-                      "error_message": "Example",
-                      "sent_at": "2030-01-01T00:00:00Z",
-                      "failed_at": "2030-01-01T00:00:00Z"
+                      "sent_at": "2026-10-10T13:42:38Z"
                     }
                   ]
                 }
               ],
-              "copy_receivers": [
-                {}
-              ],
-              "items": [
-                {
-                  "id": "example_id",
-                  "page": {
-                    "id": "example_id",
-                    "number": 1,
-                    "height": 1650,
-                    "width": 1275,
-                    "download_url": "Example"
-                  },
-                  "signer": {},
-                  "field": {},
-                  "display_settings": "Example",
-                  "value": "Example",
-                  "completed": true
-                }
-              ],
               "summary": {
                 "signer_count": 1,
-                "completed_count": 1,
+                "completed_count": 0,
                 "signers": [
-                  {}
+                  {
+                    "id": "4c0d1e2f30415263748596a7b8c9",
+                    "full_name": "Ana Example",
+                    "email": "ana@example.com",
+                    "completed": false
+                  }
                 ]
               },
               "signing_urls": [
                 {
-                  "signer_id": "example_signer_id",
-                  "url": "https://example.invalid/webhooks/assinafy"
+                  "signer_id": "4c0d1e2f30415263748596a7b8c9",
+                  "url": "<SIGNING_URL>",
+                  "embedded": false
+                }
+              ],
+              "items": [
+                {
+                  "id": "1c3a4f5d60718293a4b5c6d7e809",
+                  "page": null,
+                  "signer": {
+                    "id": "4c0d1e2f30415263748596a7b8c9",
+                    "full_name": "Ana Example",
+                    "email": "ana@example.com",
+                    "whatsapp_phone_number": null,
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "language": null
+                  },
+                  "field": {
+                    "id": "5d0e1f2031425364758697a8b9ca",
+                    "name": "Assinatura",
+                    "type": "signature",
+                    "regex": null,
+                    "is_pre_defined": true,
+                    "is_active": true,
+                    "is_required": true,
+                    "is_standard": true,
+                    "is_read_only": false,
+                    "is_visible": true
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
                 }
               ]
             },
-            "pages": [
-              {
-                "id": "example_id",
-                "number": 1,
-                "height": 1650,
-                "width": 1275,
-                "download_url": "Example"
-              }
-            ],
-            "created_at": "2030-01-01T00:00:00Z",
-            "updated_at": "2030-01-01T00:00:00Z",
-            "activities": [
-              {
-                "id": 1,
-                "event": "Example",
-                "message": "Example",
-                "payload": {},
-                "origin": {
-                  "ip": "Example",
-                  "user-agent": "Example"
-                },
-                "created_at": "2030-01-01T00:00:00Z"
-              }
-            ]
+            "created_at": "2026-10-10T13:42:23Z",
+            "updated_at": "2026-10-10T13:42:38Z"
           }
         ],
         "meta": {
           "current_page": 1,
           "last_page": 1,
-          "per_page": 1,
+          "per_page": 20,
           "total": 1
         }
       },
@@ -244,135 +219,114 @@
         "$ref": "#/$defs/Document"
       },
       "requestExample": {
-        "document_id": "example_document_id"
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6"
       },
       "responseExample": {
-        "resource": "Example",
-        "id": "example_id",
-        "account_id": "example_account_id",
-        "template_id": "example_template_id",
-        "name": "Example",
-        "status": "certificated",
+        "resource": "document",
+        "id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "account_id": "1a2b3c4d5e6f708192a3b4c5d6e7",
+        "name": "Contrato de Servicos.pdf",
+        "status": "pending_signature",
         "artifacts": {
-          "original": "Example",
-          "thumbnail": "Example",
-          "certificated": "Example",
-          "certificate-page": "Example",
-          "pades": "Example",
-          "bundle": "Example"
+          "original": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/download/original",
+          "thumbnail": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/thumbnail"
         },
-        "is_closed": true,
-        "signing_url": "Example",
-        "decline_reason": "Example",
-        "declined_by": {
-          "resource": "Example",
-          "id": "example_id",
-          "full_name": "Example Signer",
-          "email": "signer@example.invalid",
-          "whatsapp_phone_number": "+15005550006",
-          "government_id": "52998224725",
-          "has_accepted_terms": true
-        },
-        "tags": [
+        "pages": [
           {
-            "id": "example_id",
-            "name": "Example"
+            "id": "2a0b1c2d3e4f5061728394a5b6c7",
+            "number": 1,
+            "height": 1651,
+            "width": 1275,
+            "download_url": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/pages/2a0b1c2d3e4f5061728394a5b6c7/download"
           }
         ],
+        "is_closed": false,
+        "signing_url": "<SIGNING_URL>",
+        "verification_code": null,
+        "verification_url": null,
         "assignment": {
-          "resource": "Example",
-          "id": "example_id",
-          "sender_email": "signer@example.invalid",
+          "id": "3b0c1d2e3f405162738495a6b7c8",
+          "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "created_at": "2026-10-10T13:42:38Z",
+          "sender_email": "sender@example.com",
           "method": "virtual",
-          "expires_at": "2030-01-01T00:00:00Z",
-          "message": "Example",
+          "expires_at": "2026-12-31T23:59:59Z",
+          "message": "Please sign",
           "signers": [
             {
-              "resource": "Example",
-              "id": "example_id",
-              "full_name": "Example Signer",
-              "email": "signer@example.invalid",
-              "whatsapp_phone_number": "+15005550006",
-              "government_id": "52998224725",
-              "has_accepted_terms": true,
+              "id": "4c0d1e2f30415263748596a7b8c9",
+              "full_name": "Ana Example",
+              "email": "ana@example.com",
+              "has_accepted_terms": false,
               "verification_method": "Email",
               "notification_methods": [
                 "Email"
               ],
               "step": 1,
               "notified": true,
-              "identity_verification_status": "Pending",
-              "completed": true,
+              "completed": false,
               "notification_history": [
                 {
-                  "event": "Example",
+                  "event": "signature_request",
                   "status": "sent",
-                  "error_code": "Example",
-                  "error_message": "Example",
-                  "sent_at": "2030-01-01T00:00:00Z",
-                  "failed_at": "2030-01-01T00:00:00Z"
+                  "sent_at": "2026-10-10T13:42:38Z"
                 }
               ]
             }
           ],
-          "copy_receivers": [
-            {}
-          ],
-          "items": [
-            {
-              "id": "example_id",
-              "page": {
-                "id": "example_id",
-                "number": 1,
-                "height": 1650,
-                "width": 1275,
-                "download_url": "Example"
-              },
-              "signer": {},
-              "field": {},
-              "display_settings": "Example",
-              "value": "Example",
-              "completed": true
-            }
-          ],
           "summary": {
             "signer_count": 1,
-            "completed_count": 1,
+            "completed_count": 0,
             "signers": [
-              {}
+              {
+                "id": "4c0d1e2f30415263748596a7b8c9",
+                "full_name": "Ana Example",
+                "email": "ana@example.com",
+                "completed": false
+              }
             ]
           },
           "signing_urls": [
             {
-              "signer_id": "example_signer_id",
-              "url": "https://example.invalid/webhooks/assinafy"
+              "signer_id": "4c0d1e2f30415263748596a7b8c9",
+              "url": "<SIGNING_URL>",
+              "embedded": false
+            }
+          ],
+          "items": [
+            {
+              "id": "1c3a4f5d60718293a4b5c6d7e809",
+              "page": null,
+              "signer": {
+                "id": "4c0d1e2f30415263748596a7b8c9",
+                "full_name": "Ana Example",
+                "email": "ana@example.com",
+                "whatsapp_phone_number": null,
+                "government_id": null,
+                "has_accepted_terms": false,
+                "language": null
+              },
+              "field": {
+                "id": "5d0e1f2031425364758697a8b9ca",
+                "name": "Assinatura",
+                "type": "signature",
+                "regex": null,
+                "is_pre_defined": true,
+                "is_active": true,
+                "is_required": true,
+                "is_standard": true,
+                "is_read_only": false,
+                "is_visible": true
+              },
+              "display_settings": [],
+              "value": null,
+              "completed": false
             }
           ]
         },
-        "pages": [
-          {
-            "id": "example_id",
-            "number": 1,
-            "height": 1650,
-            "width": 1275,
-            "download_url": "Example"
-          }
-        ],
-        "created_at": "2030-01-01T00:00:00Z",
-        "updated_at": "2030-01-01T00:00:00Z",
-        "activities": [
-          {
-            "id": 1,
-            "event": "Example",
-            "message": "Example",
-            "payload": {},
-            "origin": {
-              "ip": "Example",
-              "user-agent": "Example"
-            },
-            "created_at": "2030-01-01T00:00:00Z"
-          }
-        ]
+        "created_at": "2026-10-10T13:42:23Z",
+        "updated_at": "2026-10-10T13:42:38Z",
+        "has_contract": false
       },
       "api": {
         "method": "GET",
@@ -433,10 +387,13 @@
           "meta": {
             "$ref": "#/$defs/PaginationMeta"
           }
-        }
+        },
+        "required": [
+          "data"
+        ]
       },
       "requestExample": {
-        "document_id": "example_document_id",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
         "sort": "-id",
         "page": 1,
         "per_page": 20
@@ -444,22 +401,35 @@
       "responseExample": {
         "data": [
           {
-            "id": 1,
-            "event": "Example",
-            "message": "Example",
-            "payload": {},
-            "origin": {
-              "ip": "Example",
-              "user-agent": "Example"
+            "id": 37854,
+            "event": "signature_requested",
+            "message": "Solicitação para assinar enviada para Ana Example <ana@example.com>.",
+            "payload": {
+              "signer_email": "ana@example.com",
+              "signer_full_name": "Ana Example",
+              "notification_method": "email",
+              "signer_whatsapp_phone_number": null
             },
-            "created_at": "2030-01-01T00:00:00Z"
+            "origin": null,
+            "created_at": "2026-10-10T13:42:38Z"
+          },
+          {
+            "id": 37849,
+            "event": "document_uploaded",
+            "message": "Documento criado.",
+            "payload": [],
+            "origin": {
+              "ip": "203.0.113.10",
+              "user-agent": "Assinafy-MCP"
+            },
+            "created_at": "2026-10-10T13:42:23Z"
           }
         ],
         "meta": {
           "current_page": 1,
           "last_page": 1,
-          "per_page": 1,
-          "total": 1
+          "per_page": 20,
+          "total": 2
         }
       },
       "api": {
@@ -509,33 +479,30 @@
           "meta": {
             "$ref": "#/$defs/PaginationMeta"
           }
-        }
+        },
+        "required": [
+          "data"
+        ]
       },
       "requestExample": {
-        "assignment_id": "example_assignment_id",
-        "document_id": "example_document_id"
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "assignment_id": "3b0c1d2e3f405162738495a6b7c8"
       },
       "responseExample": {
         "data": [
           {
+            "signer_id": "6e0f102132435465768798a9bacb",
+            "phone_number": "+5511900000000",
             "sent_at": "2026-10-10T13:42:38Z",
-            "header": "Example",
-            "body": "Example",
+            "header": "Documento para assinatura: Contrato de Servicos.pdf",
+            "body": "Olá, Bruno Example. Você recebeu um documento para assinar.",
             "buttons": [
               {
-                "text": "Example"
+                "text": "Abrir documento"
               }
-            ],
-            "phone_number": "Example",
-            "signer_id": "example_signer_id"
+            ]
           }
-        ],
-        "meta": {
-          "current_page": 1,
-          "last_page": 1,
-          "per_page": 1,
-          "total": 1
-        }
+        ]
       },
       "api": {
         "method": "GET",
@@ -578,54 +545,25 @@
         "$ref": "#/$defs/Document"
       },
       "requestExample": {
-        "file_name": "contract.pdf",
-        "file_base64": "JVBERi0xLjQKJSVFT0YK",
-        "account_id": "example_account_id"
+        "file_name": "Contrato de Servicos.pdf",
+        "file_base64": "<BASE64_PDF>"
       },
       "responseExample": {
-        "resource": "Example",
-        "id": "example_id",
-        "account_id": "example_account_id",
-        "template_id": "example_template_id",
-        "name": "Example",
+        "resource": "document",
+        "id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "account_id": "1a2b3c4d5e6f708192a3b4c5d6e7",
+        "name": "Contrato de Servicos.pdf",
         "status": "uploaded",
-        "artifacts": {
-          "original": "https://example.invalid/documents/example/download/original"
-        },
         "is_closed": false,
-        "decline_reason": "Example",
-        "declined_by": {
-          "resource": "Example",
-          "id": "example_id",
-          "full_name": "Example Signer",
-          "email": "signer@example.invalid",
-          "whatsapp_phone_number": "+15005550006",
-          "government_id": "52998224725",
-          "has_accepted_terms": true
+        "signing_url": "<SIGNING_URL>",
+        "verification_code": null,
+        "verification_url": null,
+        "created_at": "2026-10-10T13:42:23Z",
+        "updated_at": "2026-10-10T13:42:23Z",
+        "artifacts": {
+          "original": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/download/original"
         },
-        "tags": [
-          {
-            "id": "example_id",
-            "name": "Example"
-          }
-        ],
-        "assignment": null,
-        "pages": [],
-        "created_at": "2030-01-01T00:00:00Z",
-        "updated_at": "2030-01-01T00:00:00Z",
-        "activities": [
-          {
-            "id": 1,
-            "event": "Example",
-            "message": "Example",
-            "payload": {},
-            "origin": {
-              "ip": "Example",
-              "user-agent": "Example"
-            },
-            "created_at": "2030-01-01T00:00:00Z"
-          }
-        ]
+        "pages": []
       },
       "api": {
         "method": "POST",
@@ -666,136 +604,30 @@
         "$ref": "#/$defs/Document"
       },
       "requestExample": {
-        "document_id": "example_document_id",
-        "name": "Example"
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "name": "Contrato de Servicos v2.pdf"
       },
       "responseExample": {
-        "resource": "Example",
-        "id": "example_id",
-        "account_id": "example_account_id",
-        "template_id": "example_template_id",
-        "name": "Example",
-        "status": "pending_signature",
+        "resource": "document",
+        "id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "account_id": "1a2b3c4d5e6f708192a3b4c5d6e7",
+        "name": "Contrato de Servicos v2.pdf",
+        "status": "metadata_ready",
         "artifacts": {
-          "original": "Example",
-          "thumbnail": "Example",
-          "certificated": "Example",
-          "certificate-page": "Example",
-          "pades": "Example",
-          "bundle": "Example"
+          "original": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/download/original",
+          "thumbnail": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/thumbnail"
         },
-        "is_closed": true,
-        "signing_url": "Example",
-        "decline_reason": "Example",
-        "declined_by": {
-          "resource": "Example",
-          "id": "example_id",
-          "full_name": "Example Signer",
-          "email": "signer@example.invalid",
-          "whatsapp_phone_number": "+15005550006",
-          "government_id": "52998224725",
-          "has_accepted_terms": true
-        },
-        "tags": [
-          {
-            "id": "example_id",
-            "name": "Example"
-          }
-        ],
-        "assignment": {
-          "resource": "Example",
-          "id": "example_id",
-          "sender_email": "signer@example.invalid",
-          "method": "virtual",
-          "expires_at": "2030-01-01T00:00:00Z",
-          "message": "Example",
-          "signers": [
-            {
-              "resource": "Example",
-              "id": "example_id",
-              "full_name": "Example Signer",
-              "email": "signer@example.invalid",
-              "whatsapp_phone_number": "+15005550006",
-              "government_id": "52998224725",
-              "has_accepted_terms": true,
-              "verification_method": "Email",
-              "notification_methods": [
-                "Email"
-              ],
-              "step": 1,
-              "notified": true,
-              "identity_verification_status": "Pending",
-              "completed": true,
-              "notification_history": [
-                {
-                  "event": "Example",
-                  "status": "sent",
-                  "error_code": "Example",
-                  "error_message": "Example",
-                  "sent_at": "2030-01-01T00:00:00Z",
-                  "failed_at": "2030-01-01T00:00:00Z"
-                }
-              ]
-            }
-          ],
-          "copy_receivers": [
-            {}
-          ],
-          "items": [
-            {
-              "id": "example_id",
-              "page": {
-                "id": "example_id",
-                "number": 1,
-                "height": 1650,
-                "width": 1275,
-                "download_url": "Example"
-              },
-              "signer": {},
-              "field": {},
-              "display_settings": "Example",
-              "value": "Example",
-              "completed": true
-            }
-          ],
-          "summary": {
-            "signer_count": 1,
-            "completed_count": 1,
-            "signers": [
-              {}
-            ]
-          },
-          "signing_urls": [
-            {
-              "signer_id": "example_signer_id",
-              "url": "https://example.invalid/webhooks/assinafy"
-            }
-          ]
-        },
-        "pages": [
-          {
-            "id": "example_id",
-            "number": 1,
-            "height": 1650,
-            "width": 1275,
-            "download_url": "Example"
-          }
-        ],
-        "created_at": "2030-01-01T00:00:00Z",
-        "updated_at": "2030-01-01T00:00:00Z",
-        "activities": [
-          {
-            "id": 1,
-            "event": "Example",
-            "message": "Example",
-            "payload": {},
-            "origin": {
-              "ip": "Example",
-              "user-agent": "Example"
-            },
-            "created_at": "2030-01-01T00:00:00Z"
-          }
-        ]
+        "is_closed": false,
+        "signing_url": "<SIGNING_URL>",
+        "verification_code": null,
+        "verification_url": null,
+        "created_at": "2026-10-10T13:42:23Z",
+        "updated_at": "2026-10-10T13:42:38Z",
+        "team_id": null,
+        "template_id": null,
+        "decline_reason": null,
+        "declined_by": null,
+        "tags": []
       },
       "api": {
         "method": "PATCH",
@@ -907,7 +739,12 @@
               "required": [
                 "cost_estimate"
               ]
-            }
+            },
+            "required": [
+              "document",
+              "assignment",
+              "signer_ids"
+            ]
           },
           {
             "type": "object",
@@ -920,233 +757,173 @@
               }
             },
             "required": [
-              "cost_estimate"
+              "cost_estimate",
+              "document"
             ]
           }
         ]
       },
       "requestExample": {
-        "account_id": "example_account_id",
-        "file_name": "contract.pdf",
-        "file_base64": "JVBERi0xLjQKJSVFT0YK",
+        "file_name": "Contrato de Servicos.pdf",
+        "file_base64": "<BASE64_PDF>",
         "signers": [
           {
-            "full_name": "Example Signer",
-            "email": "signer@example.invalid"
+            "full_name": "Ana Example",
+            "email": "ana@example.com"
           }
         ],
-        "message": "Example",
-        "expires_at": "2030-01-02T00:00:00Z",
-        "max_wait_secs": 1,
-        "poll_secs": 1,
-        "estimate_only": false,
-        "max_total_credits": 0.5
+        "message": "Please sign",
+        "expires_at": "2026-12-31T23:59:59Z",
+        "max_total_credits": 0
       },
       "responseExample": {
         "document": {
-          "resource": "Example",
-          "id": "example_id",
-          "account_id": "example_account_id",
-          "template_id": "example_template_id",
-          "name": "Example",
+          "resource": "document",
+          "id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "account_id": "1a2b3c4d5e6f708192a3b4c5d6e7",
+          "name": "Contrato de Servicos.pdf",
           "status": "uploaded",
-          "artifacts": {
-            "original": "https://example.invalid/documents/example/download/original"
-          },
           "is_closed": false,
-          "decline_reason": "Example",
-          "declined_by": {
-            "resource": "Example",
-            "id": "example_id",
-            "full_name": "Example Signer",
-            "email": "signer@example.invalid",
-            "whatsapp_phone_number": "+15005550006",
-            "government_id": "52998224725",
-            "has_accepted_terms": true
+          "signing_url": "<SIGNING_URL>",
+          "verification_code": null,
+          "verification_url": null,
+          "created_at": "2026-10-10T13:42:23Z",
+          "updated_at": "2026-10-10T13:42:23Z",
+          "artifacts": {
+            "original": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/download/original"
           },
-          "tags": [
-            {
-              "id": "example_id",
-              "name": "Example"
-            }
-          ],
-          "assignment": null,
-          "pages": [],
-          "created_at": "2030-01-01T00:00:00Z",
-          "updated_at": "2030-01-01T00:00:00Z",
-          "activities": [
-            {
-              "id": 1,
-              "event": "Example",
-              "message": "Example",
-              "payload": {},
-              "origin": {
-                "ip": "Example",
-                "user-agent": "Example"
-              },
-              "created_at": "2030-01-01T00:00:00Z"
-            }
-          ]
+          "pages": []
         },
         "assignment": {
-          "resource": "Example",
-          "id": "example_id",
-          "sender_email": "signer@example.invalid",
+          "id": "3b0c1d2e3f405162738495a6b7c8",
+          "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "created_at": "2026-10-10T13:42:38Z",
+          "sender_email": "sender@example.com",
           "method": "virtual",
-          "expires_at": "2030-01-01T00:00:00Z",
-          "message": "Example",
+          "expires_at": "2026-12-31T23:59:59Z",
+          "message": "Please sign",
           "signers": [
             {
-              "resource": "Example",
-              "id": "example_id",
-              "full_name": "Example Signer",
-              "email": "signer@example.invalid",
-              "whatsapp_phone_number": "+15005550006",
-              "government_id": "52998224725",
-              "has_accepted_terms": true,
+              "id": "4c0d1e2f30415263748596a7b8c9",
+              "full_name": "Ana Example",
+              "email": "ana@example.com",
+              "has_accepted_terms": false,
               "verification_method": "Email",
               "notification_methods": [
                 "Email"
               ],
               "step": 1,
               "notified": true,
-              "identity_verification_status": "Pending",
-              "completed": true,
+              "completed": false,
               "notification_history": [
                 {
-                  "event": "Example",
+                  "event": "signature_request",
                   "status": "sent",
-                  "error_code": "Example",
-                  "error_message": "Example",
-                  "sent_at": "2030-01-01T00:00:00Z",
-                  "failed_at": "2030-01-01T00:00:00Z"
+                  "sent_at": "2026-10-10T13:42:38Z"
                 }
               ]
             }
           ],
-          "copy_receivers": [
-            {}
-          ],
-          "items": [
-            {
-              "id": "example_id",
-              "page": {
-                "id": "example_id",
-                "number": 1,
-                "height": 1650,
-                "width": 1275,
-                "download_url": "Example"
-              },
-              "signer": {},
-              "field": {},
-              "display_settings": "Example",
-              "value": "Example",
-              "completed": true
-            }
-          ],
           "summary": {
             "signer_count": 1,
-            "completed_count": 1,
+            "completed_count": 0,
             "signers": [
-              {}
+              {
+                "id": "4c0d1e2f30415263748596a7b8c9",
+                "full_name": "Ana Example",
+                "email": "ana@example.com",
+                "completed": false
+              }
             ]
           },
           "signing_urls": [
             {
-              "signer_id": "example_signer_id",
-              "url": "https://example.invalid/webhooks/assinafy"
+              "signer_id": "4c0d1e2f30415263748596a7b8c9",
+              "url": "<SIGNING_URL>",
+              "embedded": false
+            }
+          ],
+          "items": [
+            {
+              "id": "1c3a4f5d60718293a4b5c6d7e809",
+              "page": null,
+              "signer": {
+                "id": "4c0d1e2f30415263748596a7b8c9",
+                "full_name": "Ana Example",
+                "email": "ana@example.com",
+                "whatsapp_phone_number": null,
+                "government_id": null,
+                "has_accepted_terms": false,
+                "language": null
+              },
+              "field": {
+                "id": "5d0e1f2031425364758697a8b9ca",
+                "name": "Assinatura",
+                "type": "signature",
+                "regex": null,
+                "is_pre_defined": true,
+                "is_active": true,
+                "is_required": true,
+                "is_standard": true,
+                "is_read_only": false,
+                "is_visible": true
+              },
+              "display_settings": [],
+              "value": null,
+              "completed": false
             }
           ]
         },
         "signer_ids": [
-          "Example"
+          "4c0d1e2f30415263748596a7b8c9"
         ]
       },
       "api": {
         "workflow": true
       },
       "estimateRequestExample": {
-        "account_id": "example_account_id",
-        "file_name": "contract.pdf",
-        "file_base64": "JVBERi0xLjQKJSVFT0YK",
+        "file_name": "Contrato de Servicos.pdf",
+        "file_base64": "<BASE64_PDF>",
         "signers": [
           {
-            "full_name": "Example Signer",
-            "email": "signer@example.invalid"
+            "full_name": "Ana Example",
+            "email": "ana@example.com"
           }
         ],
-        "message": "Example",
-        "expires_at": "2030-01-02T00:00:00Z",
-        "max_wait_secs": 1,
-        "poll_secs": 1,
+        "message": "Please sign",
+        "expires_at": "2026-12-31T23:59:59Z",
         "estimate_only": true
       },
       "estimateResponseExample": {
+        "document": {
+          "resource": "document",
+          "id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "account_id": "1a2b3c4d5e6f708192a3b4c5d6e7",
+          "name": "Contrato de Servicos.pdf",
+          "status": "uploaded",
+          "is_closed": false,
+          "signing_url": "<SIGNING_URL>",
+          "verification_code": null,
+          "verification_url": null,
+          "created_at": "2026-10-10T13:42:23Z",
+          "updated_at": "2026-10-10T13:42:23Z",
+          "artifacts": {
+            "original": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/download/original"
+          },
+          "pages": []
+        },
         "cost_estimate": {
           "documents": 1,
           "credits": 0,
           "needs_extra_document": false,
           "extra_document_cost": 0,
           "total_credits": 0,
-          "breakdown": [
-            {
-              "code": "NotificationEmail",
-              "name": "Email Notification",
-              "cost": 0,
-              "quantity": 1,
-              "unit_cost": 0
-            }
-          ],
+          "breakdown": [],
           "document_balance": 10,
           "credit_balance": 20,
           "has_sufficient_resources": true,
           "blocking_reason": null,
           "message": null
-        },
-        "document": {
-          "resource": "Example",
-          "id": "example_id",
-          "account_id": "example_account_id",
-          "template_id": "example_template_id",
-          "name": "Example",
-          "status": "uploaded",
-          "artifacts": {
-            "original": "https://example.invalid/documents/example/download/original"
-          },
-          "is_closed": false,
-          "decline_reason": "Example",
-          "declined_by": {
-            "resource": "Example",
-            "id": "example_id",
-            "full_name": "Example Signer",
-            "email": "signer@example.invalid",
-            "whatsapp_phone_number": "+15005550006",
-            "government_id": "52998224725",
-            "has_accepted_terms": true
-          },
-          "tags": [
-            {
-              "id": "example_id",
-              "name": "Example"
-            }
-          ],
-          "assignment": null,
-          "pages": [],
-          "created_at": "2030-01-01T00:00:00Z",
-          "updated_at": "2030-01-01T00:00:00Z",
-          "activities": [
-            {
-              "id": 1,
-              "event": "Example",
-              "message": "Example",
-              "payload": {},
-              "origin": {
-                "ip": "Example",
-                "user-agent": "Example"
-              },
-              "created_at": "2030-01-01T00:00:00Z"
-            }
-          ]
         }
       },
       "estimateApi": {
@@ -1311,7 +1088,7 @@
                       "Whatsapp"
                     ]
                   },
-                  "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and `DigitalCertificate` and `IdDocumentFaceMatchBasic` take either. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
+                  "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and the other methods take either. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
                   "maxItems": 1,
                   "example": [
                     "Email"
@@ -1323,7 +1100,7 @@
                 },
                 "verification_method": {
                   "type": "string",
-                  "description": "Verification method name only; no identity evidence is accepted by this tool. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` selects biometric verification performed by the signer directly on Assinafy's signing page, with consent there; do not ask for or submit biometric data in chat or tool arguments. It requires the ID Document + Face Match feature and a valid CPF that the account saved on the contact in Assinafy, and is charged a per-signer fee. Omit to default to `Email`.",
+                  "description": "Verification method name only. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` is biometric verification performed by the signer directly on Assinafy's signing page, with consent there; it requires that feature on the account and a valid CPF already saved on the contact in Assinafy, and is charged a per-signer fee. No identity evidence is accepted; do not ask for or submit biometric data in chat or tool arguments. Omit to default to `Email`.",
                   "enum": [
                     "Email",
                     "Whatsapp",
@@ -1416,119 +1193,165 @@
         ]
       },
       "requestExample": {
-        "copy_receivers": [
-          "Example"
-        ],
-        "document_id": "example_document_id",
-        "estimate_only": false,
-        "expires_at": "2030-01-01T00:00:00Z",
-        "message": "Example",
-        "method": "virtual",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "method": "collect",
         "signers": [
           {
-            "id": "example_id",
-            "notification_methods": [
-              "Email"
-            ],
-            "step": 1,
-            "verification_method": "Email"
+            "id": "4c0d1e2f30415263748596a7b8c9"
           }
         ],
-        "max_total_credits": 0.5
+        "expires_at": "2026-12-31T23:59:59Z",
+        "entries": [
+          {
+            "page_id": "2a0b1c2d3e4f5061728394a5b6c7",
+            "fields": [
+              {
+                "signer_id": "4c0d1e2f30415263748596a7b8c9",
+                "field_id": "5d0e1f2031425364758697a8b9ca",
+                "display_settings": {
+                  "left": 386,
+                  "top": 1400,
+                  "width": 421,
+                  "height": 46,
+                  "fontSize": 22,
+                  "fontFamily": "Arial",
+                  "backgroundColor": "#d7f4e0"
+                }
+              }
+            ]
+          }
+        ],
+        "max_total_credits": 0,
+        "message": "Please sign"
       },
       "responseExample": {
-        "resource": "Example",
-        "id": "example_id",
-        "sender_email": "signer@example.invalid",
-        "method": "virtual",
-        "expires_at": "2030-01-01T00:00:00Z",
-        "message": "Example",
+        "id": "3b0c1d2e3f405162738495a6b7c8",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "created_at": "2026-10-10T13:42:38Z",
+        "sender_email": "sender@example.com",
+        "method": "collect",
+        "expires_at": "2026-12-31T23:59:59Z",
+        "message": "Please sign",
         "signers": [
           {
-            "resource": "Example",
-            "id": "example_id",
-            "full_name": "Example Signer",
-            "email": "signer@example.invalid",
-            "whatsapp_phone_number": "+15005550006",
-            "government_id": "52998224725",
-            "has_accepted_terms": true,
+            "id": "4c0d1e2f30415263748596a7b8c9",
+            "full_name": "Ana Example",
+            "email": "ana@example.com",
+            "whatsapp_phone_number": null,
+            "government_id": null,
+            "has_accepted_terms": false,
+            "language": null,
             "verification_method": "Email",
             "notification_methods": [
               "Email"
             ],
             "step": 1,
             "notified": true,
-            "identity_verification_status": "Pending",
-            "completed": true,
-            "notification_history": [
-              {
-                "event": "Example",
-                "status": "sent",
-                "error_code": "Example",
-                "error_message": "Example",
-                "sent_at": "2030-01-01T00:00:00Z",
-                "failed_at": "2030-01-01T00:00:00Z"
-              }
-            ]
-          }
-        ],
-        "copy_receivers": [
-          {}
-        ],
-        "items": [
-          {
-            "id": "example_id",
-            "page": {
-              "id": "example_id",
-              "number": 1,
-              "height": 1650,
-              "width": 1275,
-              "download_url": "Example"
-            },
-            "signer": {},
-            "field": {},
-            "display_settings": "Example",
-            "value": "Example",
-            "completed": true
+            "completed": false,
+            "notification_history": [],
+            "identity_verification_status": null
           }
         ],
         "summary": {
           "signer_count": 1,
-          "completed_count": 1,
+          "completed_count": 0,
           "signers": [
-            {}
+            {
+              "id": "4c0d1e2f30415263748596a7b8c9",
+              "full_name": "Ana Example",
+              "email": "ana@example.com",
+              "completed": false
+            }
           ]
         },
         "signing_urls": [
           {
-            "signer_id": "example_signer_id",
-            "url": "https://example.invalid/webhooks/assinafy"
+            "signer_id": "4c0d1e2f30415263748596a7b8c9",
+            "url": "<SIGNING_URL>",
+            "embedded": false
           }
-        ]
+        ],
+        "items": [
+          {
+            "id": "1c3a4f5d60718293a4b5c6d7e809",
+            "page": {
+              "id": "2a0b1c2d3e4f5061728394a5b6c7",
+              "number": 1,
+              "height": 1651,
+              "width": 1275,
+              "download_url": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/pages/2a0b1c2d3e4f5061728394a5b6c7/download"
+            },
+            "signer": {
+              "id": "4c0d1e2f30415263748596a7b8c9",
+              "full_name": "Ana Example",
+              "email": "ana@example.com",
+              "whatsapp_phone_number": null,
+              "government_id": null,
+              "has_accepted_terms": false,
+              "language": null
+            },
+            "field": {
+              "id": "5d0e1f2031425364758697a8b9ca",
+              "name": "Assinatura",
+              "type": "signature",
+              "regex": null,
+              "is_pre_defined": true,
+              "is_active": true,
+              "is_required": true,
+              "is_standard": true,
+              "is_read_only": false,
+              "is_visible": true
+            },
+            "display_settings": {
+              "left": 386,
+              "top": 1400,
+              "width": 421,
+              "height": 46,
+              "fontSize": 22,
+              "fontFamily": "Arial",
+              "backgroundColor": "#d7f4e0"
+            },
+            "value": null,
+            "completed": false
+          }
+        ],
+        "copy_receivers": []
       },
       "api": {
         "method": "POST",
         "path": "/v1/documents/{documentId}/assignments"
       },
       "estimateRequestExample": {
-        "copy_receivers": [
-          "Example"
-        ],
-        "document_id": "example_document_id",
-        "estimate_only": true,
-        "expires_at": "2030-01-01T00:00:00Z",
-        "message": "Example",
-        "method": "virtual",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "method": "collect",
         "signers": [
           {
-            "id": "example_id",
-            "notification_methods": [
-              "Email"
-            ],
-            "step": 1,
-            "verification_method": "Email"
+            "id": "4c0d1e2f30415263748596a7b8c9"
           }
-        ]
+        ],
+        "expires_at": "2026-12-31T23:59:59Z",
+        "entries": [
+          {
+            "page_id": "2a0b1c2d3e4f5061728394a5b6c7",
+            "fields": [
+              {
+                "signer_id": "4c0d1e2f30415263748596a7b8c9",
+                "field_id": "5d0e1f2031425364758697a8b9ca",
+                "display_settings": {
+                  "left": 386,
+                  "top": 1400,
+                  "width": 421,
+                  "height": 46,
+                  "fontSize": 22,
+                  "fontFamily": "Arial",
+                  "backgroundColor": "#d7f4e0"
+                }
+              }
+            ]
+          }
+        ],
+        "message": "Please sign",
+        "estimate_only": true
       },
       "estimateResponseExample": {
         "cost_estimate": {
@@ -1537,15 +1360,7 @@
           "needs_extra_document": false,
           "extra_document_cost": 0,
           "total_credits": 0,
-          "breakdown": [
-            {
-              "code": "NotificationEmail",
-              "name": "Email Notification",
-              "cost": 0,
-              "quantity": 1,
-              "unit_cost": 0
-            }
-          ],
+          "breakdown": [],
           "document_balance": 10,
           "credit_balance": 20,
           "has_sufficient_resources": true,
@@ -1719,77 +1534,54 @@
         ]
       },
       "requestExample": {
-        "template_id": "example_template_id",
+        "template_id": "51324354657687980a1b2cdcedfe",
+        "name": "NDA Example",
         "signers": [
           {
-            "role_id": "example_role_id",
-            "id": "example_id",
+            "role_id": "a2435465768798091b2c3dedfe0f",
+            "id": "4c0d1e2f30415263748596a7b8c9",
             "verification_method": "Email",
             "notification_methods": [
               "Email"
-            ],
-            "step": 1
-          }
-        ],
-        "name": "Example",
-        "message": "Example",
-        "expires_at": "2030-01-02T00:00:00Z",
-        "editor_fields": [
+            ]
+          },
           {
-            "field_id": "example_field_id",
-            "value": "Example"
+            "role_id": "b3546576879809a12c3d4efe0f11",
+            "full_name": "Finance Example",
+            "email": "finance@example.com"
           }
         ],
-        "tags": [
-          "Example"
-        ],
-        "account_id": "example_account_id",
-        "estimate_only": false,
-        "max_total_credits": 0.5
+        "max_total_credits": 0
       },
       "responseExample": {
-        "id": "example_document_id",
-        "account_id": "example_account_id",
-        "template_id": "example_template_id",
-        "name": "Example contract",
+        "resource": "document",
+        "id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "account_id": "1a2b3c4d5e6f708192a3b4c5d6e7",
+        "name": "NDA Example",
         "status": "uploaded",
         "is_closed": false,
-        "artifacts": {},
-        "created_at": "2030-01-01T00:00:00Z",
-        "updated_at": "2030-01-01T00:00:00Z",
+        "signing_url": "<SIGNING_URL>",
         "verification_code": null,
-        "verification_url": null
+        "verification_url": null,
+        "created_at": "2026-10-10T13:42:23Z",
+        "updated_at": "2026-10-10T13:42:23Z",
+        "artifacts": {
+          "original": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/download/original"
+        },
+        "pages": [],
+        "template_id": "51324354657687980a1b2cdcedfe"
       },
       "api": {
         "method": "POST",
         "path": "/v1/accounts/{accountId}/templates/{templateId}/documents"
       },
       "estimateRequestExample": {
-        "template_id": "example_template_id",
+        "template_id": "51324354657687980a1b2cdcedfe",
         "signers": [
           {
-            "role_id": "example_role_id",
-            "id": "example_id",
-            "verification_method": "Email",
-            "notification_methods": [
-              "Email"
-            ],
-            "step": 1
+            "role_id": "a2435465768798091b2c3dedfe0f"
           }
         ],
-        "name": "Example",
-        "message": "Example",
-        "expires_at": "2030-01-02T00:00:00Z",
-        "editor_fields": [
-          {
-            "field_id": "example_field_id",
-            "value": "Example"
-          }
-        ],
-        "tags": [
-          "Example"
-        ],
-        "account_id": "example_account_id",
         "estimate_only": true
       },
       "estimateResponseExample": {
@@ -1799,15 +1591,7 @@
           "needs_extra_document": false,
           "extra_document_cost": 0,
           "total_credits": 0,
-          "breakdown": [
-            {
-              "code": "NotificationEmail",
-              "name": "Email Notification",
-              "cost": 0,
-              "quantity": 1,
-              "unit_cost": 0
-            }
-          ],
+          "breakdown": [],
           "document_balance": 10,
           "credit_balance": 20,
           "has_sufficient_resources": true,
@@ -1876,7 +1660,12 @@
               "required": [
                 "cost_estimate"
               ]
-            }
+            },
+            "required": [
+              "is_sent",
+              "document_id",
+              "signer_id"
+            ]
           },
           {
             "type": "object",
@@ -1892,24 +1681,23 @@
         ]
       },
       "requestExample": {
-        "document_id": "example_document_id",
-        "assignment_id": "example_assignment_id",
-        "signer_id": "example_signer_id",
-        "estimate_only": false
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "assignment_id": "3b0c1d2e3f405162738495a6b7c8",
+        "signer_id": "4c0d1e2f30415263748596a7b8c9"
       },
       "responseExample": {
         "is_sent": true,
-        "document_id": "example_document_id",
-        "signer_id": "example_signer_id"
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "signer_id": "4c0d1e2f30415263748596a7b8c9"
       },
       "api": {
         "method": "PUT",
         "path": "/v1/documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/resend"
       },
       "estimateRequestExample": {
-        "document_id": "example_document_id",
-        "assignment_id": "example_assignment_id",
-        "signer_id": "example_signer_id",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "assignment_id": "3b0c1d2e3f405162738495a6b7c8",
+        "signer_id": "4c0d1e2f30415263748596a7b8c9",
         "estimate_only": true
       },
       "estimateResponseExample": {
@@ -1971,84 +1759,183 @@
         "$ref": "#/$defs/Assignment"
       },
       "requestExample": {
-        "document_id": "example_document_id",
-        "assignment_id": "example_assignment_id",
-        "expires_at": "2030-01-02T00:00:00Z"
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "assignment_id": "3b0c1d2e3f405162738495a6b7c8",
+        "expires_at": "2026-12-31T23:59:59Z"
       },
       "responseExample": {
-        "resource": "Example",
-        "id": "example_id",
-        "sender_email": "signer@example.invalid",
+        "id": "3b0c1d2e3f405162738495a6b7c8",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "created_at": "2026-10-10T13:42:38Z",
+        "sender_email": "sender@example.com",
         "method": "virtual",
-        "expires_at": "2030-01-01T00:00:00Z",
-        "message": "Example",
+        "expires_at": "2026-12-31T23:59:59Z",
+        "message": "Please sign",
         "signers": [
           {
-            "resource": "Example",
-            "id": "example_id",
-            "full_name": "Example Signer",
-            "email": "signer@example.invalid",
-            "whatsapp_phone_number": "+15005550006",
-            "government_id": "52998224725",
-            "has_accepted_terms": true,
+            "id": "4c0d1e2f30415263748596a7b8c9",
+            "full_name": "Ana Example",
+            "email": "ana@example.com",
+            "has_accepted_terms": false,
             "verification_method": "Email",
             "notification_methods": [
               "Email"
             ],
             "step": 1,
             "notified": true,
-            "identity_verification_status": "Pending",
-            "completed": true,
+            "completed": false,
             "notification_history": [
               {
-                "event": "Example",
+                "event": "signature_request",
                 "status": "sent",
-                "error_code": "Example",
-                "error_message": "Example",
-                "sent_at": "2030-01-01T00:00:00Z",
-                "failed_at": "2030-01-01T00:00:00Z"
+                "sent_at": "2026-10-10T13:42:38Z"
               }
             ]
           }
         ],
-        "copy_receivers": [
-          {}
-        ],
-        "items": [
-          {
-            "id": "example_id",
-            "page": {
-              "id": "example_id",
-              "number": 1,
-              "height": 1650,
-              "width": 1275,
-              "download_url": "Example"
-            },
-            "signer": {},
-            "field": {},
-            "display_settings": "Example",
-            "value": "Example",
-            "completed": true
-          }
-        ],
         "summary": {
           "signer_count": 1,
-          "completed_count": 1,
+          "completed_count": 0,
           "signers": [
-            {}
+            {
+              "id": "4c0d1e2f30415263748596a7b8c9",
+              "full_name": "Ana Example",
+              "email": "ana@example.com",
+              "completed": false
+            }
           ]
         },
         "signing_urls": [
           {
-            "signer_id": "example_signer_id",
-            "url": "https://example.invalid/webhooks/assinafy"
+            "signer_id": "4c0d1e2f30415263748596a7b8c9",
+            "url": "<SIGNING_URL>",
+            "embedded": false
+          }
+        ],
+        "items": [
+          {
+            "id": "1c3a4f5d60718293a4b5c6d7e809",
+            "page": null,
+            "signer": {
+              "id": "4c0d1e2f30415263748596a7b8c9",
+              "full_name": "Ana Example",
+              "email": "ana@example.com",
+              "whatsapp_phone_number": null,
+              "government_id": null,
+              "has_accepted_terms": false,
+              "language": null
+            },
+            "field": {
+              "id": "5d0e1f2031425364758697a8b9ca",
+              "name": "Assinatura",
+              "type": "signature",
+              "regex": null,
+              "is_pre_defined": true,
+              "is_active": true,
+              "is_required": true,
+              "is_standard": true,
+              "is_read_only": false,
+              "is_visible": true
+            },
+            "display_settings": [],
+            "value": null,
+            "completed": false
           }
         ]
       },
       "api": {
         "method": "PUT",
         "path": "/v1/documents/{documentId}/assignments/{assignmentId}/reset-expiration"
-      }
+      },
+      "additionalRequestExamples": [
+        {
+          "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "assignment_id": "3b0c1d2e3f405162738495a6b7c8",
+          "expires_at": null
+        }
+      ],
+      "additionalResponseExamples": [
+        {
+          "id": "3b0c1d2e3f405162738495a6b7c8",
+          "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "created_at": "2026-10-10T13:42:38Z",
+          "sender_email": "sender@example.com",
+          "method": "virtual",
+          "expires_at": null,
+          "message": "Please sign",
+          "signers": [
+            {
+              "id": "4c0d1e2f30415263748596a7b8c9",
+              "full_name": "Ana Example",
+              "email": "ana@example.com",
+              "has_accepted_terms": false,
+              "verification_method": "Email",
+              "notification_methods": [
+                "Email"
+              ],
+              "step": 1,
+              "notified": true,
+              "completed": false,
+              "notification_history": [
+                {
+                  "event": "signature_request",
+                  "status": "sent",
+                  "sent_at": "2026-10-10T13:42:38Z"
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "signer_count": 1,
+            "completed_count": 0,
+            "signers": [
+              {
+                "id": "4c0d1e2f30415263748596a7b8c9",
+                "full_name": "Ana Example",
+                "email": "ana@example.com",
+                "completed": false
+              }
+            ]
+          },
+          "signing_urls": [
+            {
+              "signer_id": "4c0d1e2f30415263748596a7b8c9",
+              "url": "<SIGNING_URL>",
+              "embedded": false
+            }
+          ],
+          "items": [
+            {
+              "id": "1c3a4f5d60718293a4b5c6d7e809",
+              "page": null,
+              "signer": {
+                "id": "4c0d1e2f30415263748596a7b8c9",
+                "full_name": "Ana Example",
+                "email": "ana@example.com",
+                "whatsapp_phone_number": null,
+                "government_id": null,
+                "has_accepted_terms": false,
+                "language": null
+              },
+              "field": {
+                "id": "5d0e1f2031425364758697a8b9ca",
+                "name": "Assinatura",
+                "type": "signature",
+                "regex": null,
+                "is_pre_defined": true,
+                "is_active": true,
+                "is_required": true,
+                "is_standard": true,
+                "is_read_only": false,
+                "is_visible": true
+              },
+              "display_settings": [],
+              "value": null,
+              "completed": false
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "assinafy_list_signers",
@@ -2098,30 +1985,30 @@
           "meta": {
             "$ref": "#/$defs/PaginationMeta"
           }
-        }
+        },
+        "required": [
+          "data"
+        ]
       },
       "requestExample": {
-        "account_id": "example_account_id",
-        "page": 1,
-        "per_page": 1,
-        "search": "Example"
+        "search": "ana@example.com"
       },
       "responseExample": {
         "data": [
           {
-            "resource": "Example",
-            "id": "example_id",
-            "full_name": "Example Signer",
-            "email": "signer@example.invalid",
-            "whatsapp_phone_number": "+15005550006",
-            "government_id": "52998224725",
-            "has_accepted_terms": true
+            "id": "4c0d1e2f30415263748596a7b8c9",
+            "full_name": "Ana Example",
+            "email": "ana@example.com",
+            "whatsapp_phone_number": null,
+            "government_id": null,
+            "has_accepted_terms": false,
+            "language": null
           }
         ],
         "meta": {
           "current_page": 1,
           "last_page": 1,
-          "per_page": 1,
+          "per_page": 20,
           "total": 1
         }
       },
@@ -2163,17 +2050,17 @@
         "$ref": "#/$defs/Signer"
       },
       "requestExample": {
-        "account_id": "example_account_id",
-        "signer_id": "example_signer_id"
+        "signer_id": "4c0d1e2f30415263748596a7b8c9"
       },
       "responseExample": {
-        "resource": "Example",
-        "id": "example_id",
-        "full_name": "Example Signer",
-        "email": "signer@example.invalid",
-        "whatsapp_phone_number": "+15005550006",
-        "government_id": "52998224725",
-        "has_accepted_terms": true
+        "resource": "signer",
+        "id": "4c0d1e2f30415263748596a7b8c9",
+        "full_name": "Ana Example",
+        "email": "ana@example.com",
+        "whatsapp_phone_number": null,
+        "government_id": null,
+        "has_accepted_terms": false,
+        "language": null
       },
       "api": {
         "method": "GET",
@@ -2220,19 +2107,19 @@
         "$ref": "#/$defs/Signer"
       },
       "requestExample": {
-        "account_id": "example_account_id",
-        "email": "signer@example.invalid",
-        "full_name": "Example Signer",
-        "whatsapp_phone_number": "+15005550006"
+        "full_name": "Bruno Example",
+        "email": "bruno@example.com",
+        "whatsapp_phone_number": "+5511900000000"
       },
       "responseExample": {
-        "resource": "Example",
-        "id": "example_id",
-        "full_name": "Example Signer",
-        "email": "signer@example.invalid",
-        "whatsapp_phone_number": "+15005550006",
-        "government_id": "52998224725",
-        "has_accepted_terms": true
+        "resource": "signer",
+        "id": "6e0f102132435465768798a9bacb",
+        "full_name": "Bruno Example",
+        "email": "bruno@example.com",
+        "whatsapp_phone_number": "+5511900000000",
+        "government_id": null,
+        "has_accepted_terms": false,
+        "language": null
       },
       "api": {
         "method": "POST",
@@ -2316,20 +2203,18 @@
         "$ref": "#/$defs/Signer"
       },
       "requestExample": {
-        "account_id": "example_account_id",
-        "email": "signer@example.invalid",
-        "full_name": "Example Signer",
-        "signer_id": "example_signer_id",
-        "whatsapp_phone_number": "+15005550006"
+        "signer_id": "7f10213243546576879809bacbdc",
+        "whatsapp_phone_number": "+5511911111111"
       },
       "responseExample": {
-        "resource": "Example",
-        "id": "example_id",
-        "full_name": "Example Signer",
-        "email": "signer@example.invalid",
-        "whatsapp_phone_number": "+15005550006",
-        "government_id": "52998224725",
-        "has_accepted_terms": true
+        "resource": "signer",
+        "id": "7f10213243546576879809bacbdc",
+        "full_name": "Carla Example",
+        "email": "carla@example.com",
+        "whatsapp_phone_number": "+5511911111111",
+        "government_id": null,
+        "has_accepted_terms": false,
+        "language": null
       },
       "api": {
         "method": "PUT",
@@ -2380,72 +2265,67 @@
           "meta": {
             "$ref": "#/$defs/PaginationMeta"
           }
-        }
+        },
+        "required": [
+          "data"
+        ]
       },
       "requestExample": {
-        "page": 1,
-        "per_page": 1,
-        "search": "Example",
-        "account_id": "example_account_id"
+        "search": "NDA Example"
       },
       "responseExample": {
         "data": [
           {
-            "resource": "Example",
-            "id": "example_id",
-            "name": "Example",
-            "document_name": "Example",
-            "message": "Example",
-            "status": "ready",
+            "id": "51324354657687980a1b2cdcedfe",
+            "name": "NDA Example",
+            "document_name": "nda.pdf",
+            "status": "Ready",
             "pages": [
               {
-                "id": "example_id",
+                "id": "d576879809a1b2c34e5f60102132",
                 "number": 1,
-                "height": 1650,
-                "width": 1275,
-                "download_url": "Example",
+                "height": 1755,
+                "width": 1240,
                 "fields": [
                   {
-                    "id": "example_id",
-                    "field_id": "example_field_id",
-                    "role_id": "example_role_id",
-                    "label": "Example",
-                    "display_settings": "Example",
-                    "created_at": "2030-01-01T00:00:00Z",
-                    "updated_at": "2030-01-01T00:00:00Z"
+                    "id": "e6879809a1b2c3d45f6071021324",
+                    "field_id": "5d0e1f2031425364758697a8b9ca",
+                    "role_id": "a2435465768798091b2c3dedfe0f",
+                    "label": "Assinatura",
+                    "display_settings": {
+                      "top": 562,
+                      "left": 386,
+                      "width": 421,
+                      "height": 46,
+                      "fontSize": 22,
+                      "fontFamily": "Arial",
+                      "backgroundColor": "#d7f4e0"
+                    }
                   }
-                ]
+                ],
+                "download_url": "https://example.invalid/pages/1"
               }
             ],
             "roles": [
               {
-                "id": "example_id",
-                "name": "Example",
-                "assignment_type": "Signer",
-                "created_at": "2030-01-01T00:00:00Z",
-                "updated_at": "2030-01-01T00:00:00Z"
-              }
-            ],
-            "tags": [
+                "id": "a2435465768798091b2c3dedfe0f",
+                "name": "Contratante",
+                "assignment_type": "Signer"
+              },
               {
-                "id": "example_id",
-                "name": "Example"
+                "id": "b3546576879809a12c3d4efe0f11",
+                "name": "Finance",
+                "assignment_type": "CopyReceiver"
               }
             ],
-            "default_document_tags": [
-              {
-                "id": "example_id",
-                "name": "Example"
-              }
-            ],
-            "created_at": "2030-01-01T00:00:00Z",
-            "updated_at": "2030-01-01T00:00:00Z"
+            "created_at": "2026-10-02T21:03:39Z",
+            "updated_at": "2026-10-02T21:10:08Z"
           }
         ],
         "meta": {
           "current_page": 1,
           "last_page": 1,
-          "per_page": 1,
+          "per_page": 20,
           "total": 1
         }
       },
@@ -2485,59 +2365,54 @@
         "$ref": "#/$defs/Template"
       },
       "requestExample": {
-        "template_id": "example_template_id",
-        "account_id": "example_account_id"
+        "template_id": "51324354657687980a1b2cdcedfe"
       },
       "responseExample": {
-        "resource": "Example",
-        "id": "example_id",
-        "name": "Example",
-        "document_name": "Example",
-        "message": "Example",
-        "status": "ready",
+        "resource": "template",
+        "id": "51324354657687980a1b2cdcedfe",
+        "name": "NDA Example",
+        "document_name": "nda.pdf",
+        "status": "Ready",
         "pages": [
           {
-            "id": "example_id",
+            "id": "d576879809a1b2c34e5f60102132",
             "number": 1,
-            "height": 1650,
-            "width": 1275,
-            "download_url": "Example",
+            "height": 1755,
+            "width": 1240,
             "fields": [
               {
-                "id": "example_id",
-                "field_id": "example_field_id",
-                "role_id": "example_role_id",
-                "label": "Example",
-                "display_settings": "Example",
-                "created_at": "2030-01-01T00:00:00Z",
-                "updated_at": "2030-01-01T00:00:00Z"
+                "id": "e6879809a1b2c3d45f6071021324",
+                "field_id": "5d0e1f2031425364758697a8b9ca",
+                "role_id": "a2435465768798091b2c3dedfe0f",
+                "label": "Assinatura",
+                "display_settings": {
+                  "top": 562,
+                  "left": 386,
+                  "width": 421,
+                  "height": 46,
+                  "fontSize": 22,
+                  "fontFamily": "Arial",
+                  "backgroundColor": "#d7f4e0"
+                }
               }
-            ]
+            ],
+            "download_url": "https://example.invalid/pages/1"
           }
         ],
         "roles": [
           {
-            "id": "example_id",
-            "name": "Example",
-            "assignment_type": "Signer",
-            "created_at": "2030-01-01T00:00:00Z",
-            "updated_at": "2030-01-01T00:00:00Z"
-          }
-        ],
-        "tags": [
+            "id": "a2435465768798091b2c3dedfe0f",
+            "name": "Contratante",
+            "assignment_type": "Signer"
+          },
           {
-            "id": "example_id",
-            "name": "Example"
+            "id": "b3546576879809a12c3d4efe0f11",
+            "name": "Finance",
+            "assignment_type": "CopyReceiver"
           }
         ],
-        "default_document_tags": [
-          {
-            "id": "example_id",
-            "name": "Example"
-          }
-        ],
-        "created_at": "2030-01-01T00:00:00Z",
-        "updated_at": "2030-01-01T00:00:00Z"
+        "created_at": "2026-10-02T21:03:39Z",
+        "updated_at": "2026-10-02T21:10:08Z"
       },
       "api": {
         "method": "GET",
@@ -2585,35 +2460,70 @@
           "meta": {
             "$ref": "#/$defs/PaginationMeta"
           }
-        }
+        },
+        "required": [
+          "data"
+        ]
       },
       "requestExample": {
-        "account_id": "example_account_id",
-        "include_inactive": true,
         "include_standard": true
       },
       "responseExample": {
         "data": [
           {
-            "resource": "Example",
-            "id": "example_id",
-            "name": "Example",
-            "type": "Example",
-            "regex": "Example",
+            "id": "5d0e1f2031425364758697a8b9ca",
+            "name": "Assinatura",
+            "type": "signature",
+            "regex": null,
+            "is_pre_defined": true,
+            "is_active": true,
+            "is_required": true,
+            "is_standard": true,
+            "is_read_only": false,
+            "is_visible": true
+          },
+          {
+            "id": "f798a9bacbdcedfe0f1021324354",
+            "name": "Data de Assinatura",
+            "type": "signatureDate",
+            "regex": null,
             "is_pre_defined": true,
             "is_active": true,
             "is_required": true,
             "is_standard": true,
             "is_read_only": true,
             "is_visible": true
+          },
+          {
+            "id": "c46576879809a1b23d4e5f0f1021",
+            "name": "Empresa",
+            "type": "companyName",
+            "regex": null,
+            "is_pre_defined": true,
+            "is_active": true,
+            "is_required": false,
+            "is_standard": false,
+            "is_read_only": false,
+            "is_visible": true
+          },
+          {
+            "id": "d0eabc123456789012345678abcd",
+            "name": "Billing cycle",
+            "type": "choice",
+            "regex": null,
+            "is_pre_defined": false,
+            "is_active": true,
+            "is_required": true,
+            "is_standard": false,
+            "is_read_only": false,
+            "is_visible": true,
+            "choices": [
+              "Monthly",
+              "Annual"
+            ],
+            "display": "radio"
           }
-        ],
-        "meta": {
-          "current_page": 1,
-          "last_page": 1,
-          "per_page": 1,
-          "total": 1
-        }
+        ]
       },
       "api": {
         "method": "GET",
@@ -2653,21 +2563,25 @@
         "$ref": "#/$defs/Field"
       },
       "requestExample": {
-        "account_id": "example_account_id",
-        "field_id": "example_field_id"
+        "field_id": "d0eabc123456789012345678abcd"
       },
       "responseExample": {
-        "resource": "Example",
-        "id": "example_id",
-        "name": "Example",
-        "type": "Example",
-        "regex": "Example",
-        "is_pre_defined": true,
+        "resource": "field",
+        "id": "d0eabc123456789012345678abcd",
+        "name": "Billing cycle",
+        "type": "choice",
+        "regex": null,
+        "is_pre_defined": false,
         "is_active": true,
         "is_required": true,
-        "is_standard": true,
-        "is_read_only": true,
-        "is_visible": true
+        "is_standard": false,
+        "is_read_only": false,
+        "is_visible": true,
+        "choices": [
+          "Monthly",
+          "Annual"
+        ],
+        "display": "radio"
       },
       "api": {
         "method": "GET",
@@ -2731,37 +2645,65 @@
           "meta": {
             "$ref": "#/$defs/PaginationMeta"
           }
-        }
+        },
+        "required": [
+          "data"
+        ]
       },
       "requestExample": {
-        "account_id": "example_account_id",
         "values": [
           {
-            "field_id": "example_field_id",
-            "value": "Example"
+            "field_id": "19bacbdcedfe0f10213243546576",
+            "value": "ana@example.com"
+          },
+          {
+            "field_id": "cbfd35c76af098765432100098ab",
+            "value": "not-an-email"
           }
         ]
       },
       "responseExample": {
         "data": [
           {
-            "field_id": "example_field_id",
-            "type": "Example",
+            "field_id": "19bacbdcedfe0f10213243546576",
+            "type": "email",
             "success": true,
-            "error_message": "Example"
+            "error_message": ""
+          },
+          {
+            "field_id": "cbfd35c76af098765432100098ab",
+            "type": "email",
+            "success": false,
+            "error_message": "\"o valor de entrada\" não é um endereço de e-mail válido."
           }
-        ],
-        "meta": {
-          "current_page": 1,
-          "last_page": 1,
-          "per_page": 1,
-          "total": 1
-        }
+        ]
       },
       "api": {
         "method": "POST",
         "path": "/v1/accounts/{accountId}/fields/validate-multiple"
-      }
+      },
+      "additionalRequestExamples": [
+        {
+          "values": [
+            {
+              "field_id": "d0eabc123456789012345678abcd",
+              "value": "Annual"
+            }
+          ]
+        }
+      ],
+      "additionalResponseExamples": [
+        {
+          "data": [
+            {
+              "field_id": "d0eabc123456789012345678abcd",
+              "type": "choice",
+              "success": true,
+              "error_message": ""
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "assinafy_download_document",
@@ -2797,21 +2739,33 @@
             "type": "string"
           },
           "artifact": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "original",
+              "certificated",
+              "certificate-page",
+              "pades",
+              "bundle"
+            ]
           },
           "base64": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "document_id",
+          "artifact",
+          "base64"
+        ]
       },
       "requestExample": {
-        "document_id": "example_document_id",
-        "artifact": "Example"
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "artifact": "certificated"
       },
       "responseExample": {
-        "document_id": "example_document_id",
-        "artifact": "Example",
-        "base64": "JVBERi0xLjcKJSVFT0Y="
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "artifact": "certificated",
+        "base64": "<BASE64_PDF>"
       },
       "api": {
         "method": "GET",
@@ -2860,16 +2814,21 @@
           "base64": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "document_id",
+          "page_id",
+          "base64"
+        ]
       },
       "requestExample": {
-        "document_id": "example_document_id",
-        "page_id": "example_page_id"
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "page_id": "2a0b1c2d3e4f5061728394a5b6c7"
       },
       "responseExample": {
-        "document_id": "example_document_id",
-        "page_id": "example_page_id",
-        "base64": "JVBERi0xLjcKJSVFT0Y="
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "page_id": "2a0b1c2d3e4f5061728394a5b6c7",
+        "base64": "<BASE64_IMAGE>"
       },
       "api": {
         "method": "GET",
@@ -2901,7 +2860,7 @@
       },
       "structuredContentSchema": null,
       "requestExample": {
-        "document_id": "example_document_id"
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6"
       },
       "responseExample": null,
       "api": {
@@ -2937,26 +2896,67 @@
         "$ref": "#/$defs/DocumentVerification"
       },
       "requestExample": {
-        "hash": "0000000000000000000000000000000000000000"
+        "hash": "FE32EDDADE7CBDDCBB934E7402047450B0E59C02"
       },
       "responseExample": {
-        "hash": "0000000000000000000000000000000000000000",
-        "id": "example_id",
-        "agreement_code": "Example",
-        "status": "pending_signature",
-        "page_count": "Example",
-        "signer_count": "Example",
-        "completed_count": 1,
-        "completed_at": "2030-01-01T00:00:00Z",
-        "verified_at": "2030-01-01T00:00:00Z",
+        "id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "hash": "FE32EDDADE7CBDDCBB934E7402047450B0E59C02",
         "is_valid": true,
-        "message": "Example",
-        "certificated_at": "2030-01-01T00:00:00Z"
+        "status": "certificated",
+        "agreement_code": "550E8400-E29B-41D4-A716-446655440000",
+        "page_count": "1",
+        "signer_count": "2",
+        "completed_count": 2,
+        "completed_at": "2026-10-11T09:15:00Z",
+        "certificated_at": "2026-10-11T09:15:04Z",
+        "erased_at": null,
+        "verified_at": "2026-10-12T10:00:00Z",
+        "message": ""
       },
       "api": {
         "method": "GET",
         "path": "/v1/documents/{documentSignatureHash}/verify"
-      }
+      },
+      "additionalRequestExamples": [
+        {
+          "hash": "0000000000000000000000000000000000000000"
+        },
+        {
+          "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ],
+      "additionalResponseExamples": [
+        {
+          "id": null,
+          "hash": "0000000000000000000000000000000000000000",
+          "is_valid": false,
+          "status": null,
+          "agreement_code": null,
+          "signer_count": null,
+          "completed_count": null,
+          "page_count": null,
+          "completed_at": null,
+          "verified_at": "2026-10-10T13:41:52Z",
+          "message": "Documento não assinado ou não encontrado.",
+          "certificated_at": null,
+          "erased_at": null
+        },
+        {
+          "id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "is_valid": true,
+          "status": "certificated",
+          "agreement_code": "550E8400-E29B-41D4-A716-446655440000",
+          "page_count": "1",
+          "signer_count": "2",
+          "completed_count": 2,
+          "completed_at": "2026-10-11T09:15:00Z",
+          "certificated_at": "2026-10-11T09:15:04Z",
+          "erased_at": "2029-10-11T00:00:00Z",
+          "verified_at": "2029-10-12T10:00:00Z",
+          "message": "Document verified. Its files were erased under the retention policy."
+        }
+      ]
     },
     {
       "name": "assinafy_show_document",
@@ -2985,7 +2985,8 @@
         "type": "object",
         "properties": {
           "view": {
-            "type": "string"
+            "type": "string",
+            "const": "status"
           },
           "document_id": {
             "type": "string"
@@ -3011,24 +3012,32 @@
               "$ref": "#/$defs/CardSigner"
             }
           }
-        }
+        },
+        "required": [
+          "view",
+          "document_id",
+          "name",
+          "status",
+          "signed",
+          "signers"
+        ]
       },
       "requestExample": {
-        "document_id": "example_document_id"
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6"
       },
       "responseExample": {
         "view": "status",
-        "document_id": "example_document_id",
-        "name": "Example",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "name": "Contrato de Servicos.pdf",
         "status": "pending_signature",
-        "assignment_id": "example_assignment_id",
-        "expires_at": "2030-01-02T00:00:00Z",
+        "assignment_id": "3b0c1d2e3f405162738495a6b7c8",
+        "expires_at": "2026-12-31T23:59:59Z",
         "signed": 0,
         "signers": [
           {
-            "id": "example_id",
-            "name": "Example",
-            "signed": true,
+            "id": "4c0d1e2f30415263748596a7b8c9",
+            "name": "Ana Example",
+            "signed": false,
             "step": 1
           }
         ]
@@ -3190,7 +3199,7 @@
                       "Whatsapp"
                     ]
                   },
-                  "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and `DigitalCertificate` and `IdDocumentFaceMatchBasic` take either. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
+                  "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and the other methods take either. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
                   "maxItems": 1,
                   "example": [
                     "Email"
@@ -3202,7 +3211,7 @@
                 },
                 "verification_method": {
                   "type": "string",
-                  "description": "Verification method name only; no identity evidence is accepted by this tool. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` selects biometric verification performed by the signer directly on Assinafy's signing page, with consent there; do not ask for or submit biometric data in chat or tool arguments. It requires the ID Document + Face Match feature and a valid CPF that the account saved on the contact in Assinafy, and is charged a per-signer fee. Omit to default to `Email`.",
+                  "description": "Verification method name only. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` is biometric verification performed by the signer directly on Assinafy's signing page, with consent there; it requires that feature on the account and a valid CPF already saved on the contact in Assinafy, and is charged a per-signer fee. No identity evidence is accepted; do not ask for or submit biometric data in chat or tool arguments. Omit to default to `Email`.",
                   "enum": [
                     "Email",
                     "Whatsapp",
@@ -3275,7 +3284,8 @@
         "type": "object",
         "properties": {
           "view": {
-            "type": "string"
+            "type": "string",
+            "const": "review"
           },
           "document_id": {
             "type": "string"
@@ -3302,290 +3312,56 @@
             }
           },
           "request": {
-            "type": "object",
-            "properties": {
-              "method": {
-                "type": "string",
-                "enum": [
-                  "virtual",
-                  "collect"
-                ],
-                "default": "virtual"
-              },
-              "signers": {
-                "type": "array",
-                "items": {
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "verification_method": {
-                      "description": "Verification method name only; no identity evidence is accepted by this tool. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` selects biometric verification performed by the signer directly on Assinafy's signing page, with consent there; do not ask for or submit biometric data in chat or tool arguments. It requires the ID Document + Face Match feature and a valid CPF that the account saved on the contact in Assinafy, and is charged a per-signer fee. Omit to default to `Email`.",
-                      "type": "string",
-                      "enum": [
-                        "Email",
-                        "Whatsapp",
-                        "DigitalCertificate",
-                        "IdDocumentFaceMatchBasic"
-                      ],
-                      "example": "Email"
-                    },
-                    "notification_methods": {
-                      "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and `DigitalCertificate` and `IdDocumentFaceMatchBasic` take either. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "enum": [
-                          "Email",
-                          "Whatsapp"
-                        ]
-                      },
-                      "example": [
-                        "Email"
-                      ],
-                      "maxItems": 1
-                    },
-                    "step": {
-                      "type": "integer",
-                      "minimum": 1
-                    }
-                  },
-                  "type": "object",
-                  "additionalProperties": false
-                },
-                "minItems": 1
-              },
-              "entries": {
-                "description": "Required for `collect`: field placements per page.",
-                "type": "array",
-                "items": {
-                  "properties": {
-                    "page_id": {
-                      "type": "string"
-                    },
-                    "fields": {
-                      "type": "array",
-                      "items": {
-                        "properties": {
-                          "signer_id": {
-                            "type": "string"
-                          },
-                          "field_id": {
-                            "type": "string"
-                          },
-                          "display_settings": {
-                            "description": "A field placement rectangle on a document page. Geometry values are pixels in Assinafy's 150-DPI page image, measured from the upper-left corner. Clients must keep the rectangle within the selected page's width and height; the API does not clamp out-of-bounds values.",
-                            "required": [
-                              "left",
-                              "top",
-                              "width",
-                              "height",
-                              "fontSize"
-                            ],
-                            "properties": {
-                              "left": {
-                                "description": "Horizontal distance from the page's left edge, in page-image pixels.",
-                                "type": "number",
-                                "format": "float",
-                                "minimum": 0
-                              },
-                              "top": {
-                                "description": "Vertical distance from the page's top edge, in page-image pixels.",
-                                "type": "number",
-                                "format": "float",
-                                "minimum": 0
-                              },
-                              "width": {
-                                "description": "Width of the placement rectangle, in page-image pixels.",
-                                "type": "number",
-                                "format": "float",
-                                "exclusiveMinimum": 0
-                              },
-                              "height": {
-                                "description": "Height of the placement rectangle, in page-image pixels.",
-                                "type": "number",
-                                "format": "float",
-                                "exclusiveMinimum": 0
-                              },
-                              "fontFamily": {
-                                "description": "Font-family presentation metadata.",
-                                "type": "string"
-                              },
-                              "fontSize": {
-                                "description": "Font size in the 150-DPI page-image coordinate system.",
-                                "type": "number",
-                                "format": "float",
-                                "exclusiveMinimum": 0
-                              },
-                              "backgroundColor": {
-                                "description": "CSS-compatible background-color presentation metadata.",
-                                "type": "string"
-                              }
-                            },
-                            "type": "object",
-                            "additionalProperties": false
-                          }
-                        },
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": [
-                          "signer_id",
-                          "field_id",
-                          "display_settings"
-                        ]
-                      },
-                      "minItems": 1
-                    }
-                  },
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "page_id",
-                    "fields"
-                  ]
-                }
-              },
-              "message": {
-                "description": "Text included in the invitation email.",
-                "type": "string"
-              },
-              "expires_at": {
-                "description": "ISO 8601; default is no expiration. Must be at least one hour in the future.",
-                "type": "string",
-                "format": "date-time"
-              },
-              "copy_receivers": {
-                "description": "Signer IDs that only receive a copy.",
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "document_id": {
-                "type": "string",
-                "description": "Document ID.",
-                "minLength": 1
-              },
-              "estimate_only": {
-                "type": "boolean",
-                "description": "Preview cost and balances without creating an assignment or notifying anyone."
-              },
-              "max_total_credits": {
-                "type": "number",
-                "description": "Maximum credits allowed for sending; use total_credits from the latest estimate. A higher cost returns CreditCeilingExceeded without charging.",
-                "minimum": 0
-              }
-            },
-            "additionalProperties": false,
-            "required": [
-              "method",
-              "signers",
-              "document_id"
-            ],
-            "allOf": [
-              {
-                "if": {
-                  "properties": {
-                    "method": {
-                      "const": "collect"
-                    }
-                  },
-                  "required": [
-                    "method"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "entries"
-                  ],
-                  "properties": {
-                    "entries": {
-                      "minItems": 1
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "estimate_only": {
-                      "const": true
-                    }
-                  },
-                  "required": [
-                    "estimate_only"
-                  ]
-                },
-                "else": {
-                  "properties": {
-                    "signers": {
-                      "items": {
-                        "required": [
-                          "id"
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "$ref": "#/tools/25/inputSchema"
           }
-        }
+        },
+        "required": [
+          "view",
+          "document_id",
+          "name",
+          "status",
+          "already_sent",
+          "method",
+          "signers",
+          "request"
+        ]
       },
       "requestExample": {
-        "copy_receivers": [
-          "Example"
-        ],
-        "document_id": "example_document_id",
-        "expires_at": "2030-01-01T00:00:00Z",
-        "message": "Example",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
         "method": "virtual",
         "signers": [
           {
-            "id": "example_id",
-            "notification_methods": [
-              "Email"
-            ],
-            "step": 1,
-            "verification_method": "Email"
+            "id": "4c0d1e2f30415263748596a7b8c9"
           }
         ],
-        "max_total_credits": 0.5
+        "expires_at": "2026-12-31T23:59:59Z",
+        "max_total_credits": 0
       },
       "responseExample": {
         "view": "review",
-        "document_id": "example_document_id",
-        "name": "Example",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "name": "Contrato de Servicos.pdf",
         "status": "metadata_ready",
         "already_sent": false,
         "method": "virtual",
-        "expires_at": "2030-01-02T00:00:00Z",
+        "expires_at": "2026-12-31T23:59:59Z",
         "signers": [
           {
-            "id": "example_id",
-            "name": "Example",
-            "email": "signer@example.invalid",
-            "verification": "Example"
+            "id": "4c0d1e2f30415263748596a7b8c9",
+            "name": "Ana Example",
+            "email": "ana@example.com"
           }
         ],
         "request": {
+          "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
           "method": "virtual",
           "signers": [
             {
-              "id": "example_id",
-              "verification_method": "Email",
-              "notification_methods": [
-                "Email"
-              ],
-              "step": 1
+              "id": "4c0d1e2f30415263748596a7b8c9"
             }
           ],
-          "message": "Example",
-          "expires_at": "2030-01-01T00:00:00Z",
-          "copy_receivers": [
-            "Example"
-          ],
-          "document_id": "example_document_id"
+          "expires_at": "2026-12-31T23:59:59Z",
+          "max_total_credits": 0
         }
       },
       "api": {
@@ -3647,7 +3423,7 @@
                       "Whatsapp"
                     ]
                   },
-                  "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and `DigitalCertificate` and `IdDocumentFaceMatchBasic` take either. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
+                  "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and the other methods take either. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
                   "maxItems": 1,
                   "example": [
                     "Email"
@@ -3659,7 +3435,7 @@
                 },
                 "verification_method": {
                   "type": "string",
-                  "description": "Verification method name only; no identity evidence is accepted by this tool. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` selects biometric verification performed by the signer directly on Assinafy's signing page, with consent there; do not ask for or submit biometric data in chat or tool arguments. It requires the ID Document + Face Match feature and a valid CPF that the account saved on the contact in Assinafy, and is charged a per-signer fee. Omit to default to `Email`.",
+                  "description": "Verification method name only. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` is biometric verification performed by the signer directly on Assinafy's signing page, with consent there; it requires that feature on the account and a valid CPF already saved on the contact in Assinafy, and is charged a per-signer fee. No identity evidence is accepted; do not ask for or submit biometric data in chat or tool arguments. Omit to default to `Email`.",
                   "enum": [
                     "Email",
                     "Whatsapp",
@@ -3731,7 +3507,8 @@
         "type": "object",
         "properties": {
           "view": {
-            "type": "string"
+            "type": "string",
+            "const": "place"
           },
           "document_id": {
             "type": "string"
@@ -3788,176 +3565,26 @@
           "request": {
             "type": "object",
             "properties": {
-              "method": {
-                "type": "string",
-                "enum": [
-                  "virtual",
-                  "collect"
-                ],
-                "default": "virtual"
-              },
-              "signers": {
-                "type": "array",
-                "items": {
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "verification_method": {
-                      "description": "Verification method name only; no identity evidence is accepted by this tool. `Email` (default) sends a one-time code to the signer's email; `Whatsapp` sends the code over WhatsApp — the verification itself is not billed, but it requires the WhatsApp notification channel, so the signer costs 0.45 credits (available only on paid subscriptions); `DigitalCertificate` has the signer sign with their own ICP-Brasil certificate (A1/A3) — it requires `method: virtual`, the Digital Certificate feature, a CPF or CNPJ that the account saved on the contact in Assinafy (this server does not accept one), must be alone in its signing step, and is charged 0.5 credits per signer. A CPF requires that person's certificate (an e-CPF, or an e-CNPJ naming them as legal representative); a CNPJ requires an e-CNPJ for that company, from any of its representatives. `IdDocumentFaceMatchBasic` selects biometric verification performed by the signer directly on Assinafy's signing page, with consent there; do not ask for or submit biometric data in chat or tool arguments. It requires the ID Document + Face Match feature and a valid CPF that the account saved on the contact in Assinafy, and is charged a per-signer fee. Omit to default to `Email`.",
-                      "type": "string",
-                      "enum": [
-                        "Email",
-                        "Whatsapp",
-                        "DigitalCertificate",
-                        "IdDocumentFaceMatchBasic"
-                      ],
-                      "example": "Email"
-                    },
-                    "notification_methods": {
-                      "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and `DigitalCertificate` and `IdDocumentFaceMatchBasic` take either. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "enum": [
-                          "Email",
-                          "Whatsapp"
-                        ]
-                      },
-                      "example": [
-                        "Email"
-                      ],
-                      "maxItems": 1
-                    },
-                    "step": {
-                      "type": "integer",
-                      "minimum": 1
-                    }
-                  },
-                  "type": "object",
-                  "additionalProperties": false
-                },
-                "minItems": 1
-              },
-              "entries": {
-                "description": "Required for `collect`: field placements per page.",
-                "type": "array",
-                "items": {
-                  "properties": {
-                    "page_id": {
-                      "type": "string"
-                    },
-                    "fields": {
-                      "type": "array",
-                      "items": {
-                        "properties": {
-                          "signer_id": {
-                            "type": "string"
-                          },
-                          "field_id": {
-                            "type": "string"
-                          },
-                          "display_settings": {
-                            "description": "A field placement rectangle on a document page. Geometry values are pixels in Assinafy's 150-DPI page image, measured from the upper-left corner. Clients must keep the rectangle within the selected page's width and height; the API does not clamp out-of-bounds values.",
-                            "required": [
-                              "left",
-                              "top",
-                              "width",
-                              "height",
-                              "fontSize"
-                            ],
-                            "properties": {
-                              "left": {
-                                "description": "Horizontal distance from the page's left edge, in page-image pixels.",
-                                "type": "number",
-                                "format": "float",
-                                "minimum": 0
-                              },
-                              "top": {
-                                "description": "Vertical distance from the page's top edge, in page-image pixels.",
-                                "type": "number",
-                                "format": "float",
-                                "minimum": 0
-                              },
-                              "width": {
-                                "description": "Width of the placement rectangle, in page-image pixels.",
-                                "type": "number",
-                                "format": "float",
-                                "exclusiveMinimum": 0
-                              },
-                              "height": {
-                                "description": "Height of the placement rectangle, in page-image pixels.",
-                                "type": "number",
-                                "format": "float",
-                                "exclusiveMinimum": 0
-                              },
-                              "fontFamily": {
-                                "description": "Font-family presentation metadata.",
-                                "type": "string"
-                              },
-                              "fontSize": {
-                                "description": "Font size in the 150-DPI page-image coordinate system.",
-                                "type": "number",
-                                "format": "float",
-                                "exclusiveMinimum": 0
-                              },
-                              "backgroundColor": {
-                                "description": "CSS-compatible background-color presentation metadata.",
-                                "type": "string"
-                              }
-                            },
-                            "type": "object",
-                            "additionalProperties": false
-                          }
-                        },
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": [
-                          "signer_id",
-                          "field_id",
-                          "display_settings"
-                        ]
-                      },
-                      "minItems": 1
-                    }
-                  },
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "page_id",
-                    "fields"
-                  ]
-                }
-              },
-              "message": {
-                "description": "Text included in the invitation email.",
-                "type": "string"
-              },
-              "expires_at": {
-                "description": "ISO 8601; default is no expiration. Must be at least one hour in the future.",
-                "type": "string",
-                "format": "date-time"
-              },
               "copy_receivers": {
-                "description": "Signer IDs that only receive a copy.",
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/tools/26/inputSchema/properties/copy_receivers"
               },
               "document_id": {
-                "type": "string",
-                "description": "Document ID.",
-                "minLength": 1
+                "$ref": "#/tools/26/inputSchema/properties/document_id"
               },
-              "estimate_only": {
-                "type": "boolean",
-                "description": "Preview cost and balances without creating an assignment or notifying anyone."
+              "expires_at": {
+                "$ref": "#/tools/26/inputSchema/properties/expires_at"
               },
               "max_total_credits": {
-                "type": "number",
-                "description": "Maximum credits allowed for sending; use total_credits from the latest estimate. A higher cost returns CreditCeilingExceeded without charging.",
-                "minimum": 0
+                "$ref": "#/tools/26/inputSchema/properties/max_total_credits"
+              },
+              "message": {
+                "$ref": "#/tools/26/inputSchema/properties/message"
+              },
+              "signers": {
+                "$ref": "#/tools/26/inputSchema/properties/signers"
+              },
+              "method": {
+                "const": "collect"
               }
             },
             "additionalProperties": false,
@@ -3968,97 +3595,75 @@
             ],
             "allOf": [
               {
-                "if": {
-                  "properties": {
-                    "estimate_only": {
-                      "const": true
-                    }
-                  },
-                  "required": [
-                    "estimate_only"
-                  ]
-                },
-                "else": {
-                  "properties": {
-                    "signers": {
-                      "items": {
-                        "required": [
-                          "id"
-                        ]
-                      }
+                "properties": {
+                  "signers": {
+                    "items": {
+                      "required": [
+                        "id"
+                      ]
                     }
                   }
                 }
               }
             ]
           }
-        }
+        },
+        "required": [
+          "view",
+          "document_id",
+          "name",
+          "status",
+          "pages",
+          "signers",
+          "fields",
+          "request"
+        ]
       },
       "requestExample": {
-        "copy_receivers": [
-          "Example"
-        ],
-        "document_id": "example_document_id",
-        "expires_at": "2030-01-01T00:00:00Z",
-        "message": "Example",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
         "signers": [
           {
-            "id": "example_id",
-            "notification_methods": [
-              "Email"
-            ],
-            "step": 1,
-            "verification_method": "Email"
+            "id": "4c0d1e2f30415263748596a7b8c9"
           }
         ],
-        "max_total_credits": 0.5
+        "max_total_credits": 0
       },
       "responseExample": {
         "view": "place",
-        "document_id": "example_document_id",
-        "name": "Example",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "name": "Contrato de Servicos.pdf",
         "status": "metadata_ready",
         "pages": [
           {
-            "id": "example_id",
+            "id": "2a0b1c2d3e4f5061728394a5b6c7",
             "number": 1,
-            "width": 1275,
-            "height": 1650
+            "height": 1651,
+            "width": 1275
           }
         ],
         "signers": [
           {
-            "id": "example_id",
-            "name": "Example",
-            "email": "signer@example.invalid",
-            "verification": "Example"
+            "id": "4c0d1e2f30415263748596a7b8c9",
+            "name": "Ana Example",
+            "email": "ana@example.com"
           }
         ],
         "fields": [
           {
-            "id": "example_id",
-            "name": "Example",
-            "type": "Example"
+            "id": "5d0e1f2031425364758697a8b9ca",
+            "name": "Assinatura",
+            "type": "signature"
           }
         ],
         "request": {
-          "method": "collect",
+          "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
           "signers": [
             {
-              "id": "example_id",
-              "verification_method": "Email",
-              "notification_methods": [
-                "Email"
-              ],
-              "step": 1
+              "id": "4c0d1e2f30415263748596a7b8c9"
             }
           ],
-          "message": "Example",
-          "expires_at": "2030-01-01T00:00:00Z",
-          "copy_receivers": [
-            "Example"
-          ],
-          "document_id": "example_document_id"
+          "max_total_credits": 0,
+          "method": "collect"
         }
       },
       "api": {
@@ -4312,222 +3917,7 @@
             "type": "string"
           },
           "request": {
-            "type": "object",
-            "properties": {
-              "account_id": {
-                "type": "string",
-                "minLength": 1
-              },
-              "action": {
-                "type": "string",
-                "enum": [
-                  "list",
-                  "get",
-                  "related"
-                ]
-              },
-              "counterparty": {
-                "type": "string",
-                "description": "Part of the counterparty name."
-              },
-              "document_id": {
-                "type": "string",
-                "minLength": 1
-              },
-              "end_date_from": {
-                "type": "string",
-                "description": "Contracts ending on or after this date.",
-                "format": "date"
-              },
-              "end_date_to": {
-                "type": "string",
-                "description": "Contracts ending on or before this date.",
-                "format": "date"
-              },
-              "ending_within_days": {
-                "type": "integer",
-                "description": "Contracts ending from today (the API's calendar day, Brasília time) to that many days later, both included; `0` is today. Any status: add `status=active` for the ones still in force.",
-                "minimum": 0,
-                "maximum": 3650
-              },
-              "expand": {
-                "type": "string",
-                "description": "`document` embeds each contract's document.",
-                "enum": [
-                  "document"
-                ]
-              },
-              "external_id": {
-                "type": "string",
-                "description": "ID of an external reference in that system."
-              },
-              "external_system": {
-                "type": "string",
-                "description": "System of an external reference, e.g. `hubspot`."
-              },
-              "page": {
-                "type": "integer",
-                "description": "Page number.",
-                "minimum": 1
-              },
-              "per_page": {
-                "type": "integer",
-                "description": "Records per page (max 100).",
-                "minimum": 1,
-                "maximum": 100
-              },
-              "search": {
-                "type": "string",
-                "description": "Part of the document's name."
-              },
-              "sort": {
-                "type": "string",
-                "description": "`end_date` or `updated_at`; prefix with `-` for descending (`-updated_at`, the default). Contracts without an end date come last either way.",
-                "enum": [
-                  "end_date",
-                  "-end_date",
-                  "updated_at",
-                  "-updated_at"
-                ]
-              },
-              "status": {
-                "type": "string",
-                "description": "Contract status; several, comma-separated, match any of them.",
-                "pattern": "^(draft|active|expired|terminated)(,(draft|active|expired|terminated))*$"
-              }
-            },
-            "required": [
-              "action"
-            ],
-            "additionalProperties": false,
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "account_id": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "action": {
-                    "type": "string",
-                    "const": "list"
-                  },
-                  "counterparty": {
-                    "type": "string",
-                    "description": "Part of the counterparty name."
-                  },
-                  "end_date_from": {
-                    "type": "string",
-                    "description": "Contracts ending on or after this date.",
-                    "format": "date"
-                  },
-                  "end_date_to": {
-                    "type": "string",
-                    "description": "Contracts ending on or before this date.",
-                    "format": "date"
-                  },
-                  "ending_within_days": {
-                    "type": "integer",
-                    "description": "Contracts ending from today (the API's calendar day, Brasília time) to that many days later, both included; `0` is today. Any status: add `status=active` for the ones still in force.",
-                    "minimum": 0,
-                    "maximum": 3650
-                  },
-                  "expand": {
-                    "type": "string",
-                    "description": "`document` embeds each contract's document.",
-                    "enum": [
-                      "document"
-                    ]
-                  },
-                  "external_id": {
-                    "type": "string",
-                    "description": "ID of an external reference in that system."
-                  },
-                  "external_system": {
-                    "type": "string",
-                    "description": "System of an external reference, e.g. `hubspot`."
-                  },
-                  "page": {
-                    "type": "integer",
-                    "description": "Page number.",
-                    "minimum": 1
-                  },
-                  "per_page": {
-                    "type": "integer",
-                    "description": "Records per page (max 100).",
-                    "minimum": 1,
-                    "maximum": 100
-                  },
-                  "search": {
-                    "type": "string",
-                    "description": "Part of the document's name."
-                  },
-                  "sort": {
-                    "type": "string",
-                    "description": "`end_date` or `updated_at`; prefix with `-` for descending (`-updated_at`, the default). Contracts without an end date come last either way.",
-                    "enum": [
-                      "end_date",
-                      "-end_date",
-                      "updated_at",
-                      "-updated_at"
-                    ]
-                  },
-                  "status": {
-                    "type": "string",
-                    "description": "Contract status; several, comma-separated, match any of them.",
-                    "pattern": "^(draft|active|expired|terminated)(,(draft|active|expired|terminated))*$"
-                  }
-                },
-                "required": [
-                  "action"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "account_id": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "action": {
-                    "type": "string",
-                    "const": "get"
-                  },
-                  "document_id": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "required": [
-                  "action",
-                  "document_id"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "account_id": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "action": {
-                    "type": "string",
-                    "const": "related"
-                  },
-                  "document_id": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "required": [
-                  "action",
-                  "document_id"
-                ],
-                "additionalProperties": false
-              }
-            ]
+            "$ref": "#/tools/27/inputSchema"
           },
           "result": {
             "oneOf": [
@@ -4570,30 +3960,29 @@
         "result": {
           "data": [
             {
-              "resource": "document_contract",
-              "document_id": "document-example",
+              "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
               "status": "active",
               "counterparty_name": "Example Company",
               "value": 1200.5,
               "currency": "BRL",
-              "start_date": "2026-11-01",
-              "end_date": "2027-10-31",
+              "start_date": "2026-10-01",
+              "end_date": "2026-11-20",
               "auto_renew": false,
               "renewal_term_months": 12,
-              "notice_period_days": 30,
+              "notice_period_days": 15,
+              "counterparty_taxpayer_id": null,
               "term": 1,
               "owner_id": null,
               "metadata": null,
               "external_references": [],
-              "amendments": [],
               "created_at": "2026-10-28T12:00:00Z",
               "updated_at": "2026-10-28T12:00:00Z"
             }
           ],
           "meta": {
             "current_page": 1,
-            "per_page": 20,
             "last_page": 1,
+            "per_page": 20,
             "total": 1
           }
         }
@@ -4616,7 +4005,134 @@
             "path": "/v1/accounts/{accountId}/documents/{documentId}/contract/related"
           }
         ]
-      }
+      },
+      "additionalRequestExamples": [
+        {
+          "action": "get",
+          "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6"
+        },
+        {
+          "action": "get",
+          "document_id": "b6e0123456789abcdef543210abc"
+        },
+        {
+          "action": "related",
+          "document_id": "b6e0123456789abcdef543210abc"
+        }
+      ],
+      "additionalResponseExamples": [
+        {
+          "view": "contracts",
+          "request": {
+            "action": "get",
+            "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6"
+          },
+          "result": {
+            "resource": "document_contract",
+            "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+            "status": "active",
+            "counterparty_name": "Example Company",
+            "value": 1200.5,
+            "currency": "BRL",
+            "start_date": "2026-10-01",
+            "end_date": "2026-11-20",
+            "auto_renew": false,
+            "renewal_term_months": 12,
+            "notice_period_days": 15,
+            "counterparty_taxpayer_id": null,
+            "term": 1,
+            "owner_id": null,
+            "metadata": null,
+            "external_references": [],
+            "created_at": "2026-10-28T12:00:00Z",
+            "updated_at": "2026-10-28T12:00:00Z",
+            "amendments": []
+          }
+        },
+        {
+          "view": "contracts",
+          "request": {
+            "action": "get",
+            "document_id": "b6e0123456789abcdef543210abc"
+          },
+          "result": {
+            "resource": "document_contract_amendment",
+            "document_id": "b6e0123456789abcdef543210abc",
+            "document_name": "Renewal.pdf",
+            "parent_document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+            "relation_type": "renewal",
+            "number": null,
+            "status": "pending",
+            "document_status": "pending_signature",
+            "apply_error": null,
+            "currency": "BRL",
+            "terms": {
+              "end_date": "2027-11-20"
+            },
+            "changes": {
+              "end_date": {
+                "from": "2026-11-20",
+                "to": "2027-11-20"
+              }
+            },
+            "applied_at": null,
+            "created_at": "2026-10-28T12:01:00Z",
+            "updated_at": "2026-10-28T12:01:00Z"
+          }
+        },
+        {
+          "view": "contracts",
+          "request": {
+            "action": "related",
+            "document_id": "b6e0123456789abcdef543210abc"
+          },
+          "result": {
+            "resource": "document_contract",
+            "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+            "status": "active",
+            "counterparty_name": "Example Company",
+            "value": 1200.5,
+            "currency": "BRL",
+            "start_date": "2026-10-01",
+            "end_date": "2026-11-20",
+            "auto_renew": false,
+            "renewal_term_months": 12,
+            "notice_period_days": 15,
+            "counterparty_taxpayer_id": null,
+            "term": 1,
+            "owner_id": null,
+            "metadata": null,
+            "external_references": [],
+            "created_at": "2026-10-28T12:00:00Z",
+            "updated_at": "2026-10-28T12:00:00Z",
+            "amendments": [
+              {
+                "document_id": "b6e0123456789abcdef543210abc",
+                "document_name": "Renewal.pdf",
+                "parent_document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+                "relation_type": "renewal",
+                "number": null,
+                "status": "pending",
+                "document_status": "pending_signature",
+                "apply_error": null,
+                "currency": "BRL",
+                "terms": {
+                  "end_date": "2027-11-20"
+                },
+                "changes": {
+                  "end_date": {
+                    "from": "2026-11-20",
+                    "to": "2027-11-20"
+                  }
+                },
+                "applied_at": null,
+                "created_at": "2026-10-28T12:01:00Z",
+                "updated_at": "2026-10-28T12:01:00Z"
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "assinafy_update_contract",
@@ -5240,7 +4756,7 @@
       },
       "requestExample": {
         "action": "renew",
-        "document_id": "document-example",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
         "term": 1,
         "updated_at": "2026-10-28T12:00:00Z"
       },
@@ -5256,51 +4772,24 @@
       },
       "responseExample": {
         "resource": "document_contract",
-        "document_id": "document-example",
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
         "status": "active",
         "counterparty_name": "Example Company",
         "value": 1200.5,
         "currency": "BRL",
-        "start_date": "2026-11-01",
-        "end_date": "2028-10-31",
+        "start_date": "2026-10-01",
+        "end_date": "2027-11-20",
         "auto_renew": false,
         "renewal_term_months": 12,
-        "notice_period_days": 30,
+        "notice_period_days": 15,
+        "counterparty_taxpayer_id": null,
         "term": 2,
         "owner_id": null,
         "metadata": null,
         "external_references": [],
-        "amendments": [],
         "created_at": "2026-10-28T12:00:00Z",
         "updated_at": "2026-10-28T12:01:00Z"
       },
-      "additionalRequestExamples": [
-        {
-          "action": "set",
-          "document_id": "document-example",
-          "terms": {
-            "status": "active",
-            "end_date": "2027-10-31",
-            "notice_period_days": 30,
-            "auto_renew": false
-          }
-        },
-        {
-          "action": "set",
-          "document_id": "amendment-example",
-          "terms": {
-            "parent_document_id": "document-example",
-            "relation_type": "renewal",
-            "end_date": "2028-10-31"
-          }
-        },
-        {
-          "action": "terminate",
-          "document_id": "document-example",
-          "updated_at": "2026-10-28T12:00:00Z",
-          "reason": "Replaced by a new agreement"
-        }
-      ],
       "api": {
         "operations": [
           {
@@ -5319,7 +4808,105 @@
             "path": "/v1/accounts/{accountId}/documents/{documentId}/contract/terminate"
           }
         ]
-      }
+      },
+      "additionalRequestExamples": [
+        {
+          "action": "set",
+          "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "terms": {
+            "status": "active",
+            "counterparty_name": "Example Company",
+            "value": 1200.5,
+            "currency": "BRL",
+            "start_date": "2026-10-01",
+            "end_date": "2026-11-20",
+            "auto_renew": false,
+            "renewal_term_months": 12,
+            "notice_period_days": 15
+          }
+        },
+        {
+          "action": "set",
+          "document_id": "b6e0123456789abcdef543210abc",
+          "terms": {
+            "parent_document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+            "relation_type": "renewal",
+            "end_date": "2027-11-20"
+          }
+        },
+        {
+          "action": "terminate",
+          "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "updated_at": "2026-10-28T12:00:00Z",
+          "reason": "Replaced by a new agreement"
+        }
+      ],
+      "additionalResponseExamples": [
+        {
+          "resource": "document_contract",
+          "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "status": "active",
+          "counterparty_name": "Example Company",
+          "value": 1200.5,
+          "currency": "BRL",
+          "start_date": "2026-10-01",
+          "end_date": "2026-11-20",
+          "auto_renew": false,
+          "renewal_term_months": 12,
+          "notice_period_days": 15,
+          "counterparty_taxpayer_id": null,
+          "term": 1,
+          "owner_id": null,
+          "metadata": null,
+          "external_references": [],
+          "created_at": "2026-10-28T12:00:00Z",
+          "updated_at": "2026-10-28T12:00:00Z"
+        },
+        {
+          "resource": "document_contract_amendment",
+          "document_id": "b6e0123456789abcdef543210abc",
+          "document_name": "Renewal.pdf",
+          "parent_document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "relation_type": "renewal",
+          "number": null,
+          "status": "pending",
+          "document_status": "pending_signature",
+          "apply_error": null,
+          "currency": "BRL",
+          "terms": {
+            "end_date": "2027-11-20"
+          },
+          "changes": {
+            "end_date": {
+              "from": "2026-11-20",
+              "to": "2027-11-20"
+            }
+          },
+          "applied_at": null,
+          "created_at": "2026-10-28T12:01:00Z",
+          "updated_at": "2026-10-28T12:01:00Z"
+        },
+        {
+          "resource": "document_contract",
+          "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+          "status": "terminated",
+          "counterparty_name": "Example Company",
+          "value": 1200.5,
+          "currency": "BRL",
+          "start_date": "2026-10-01",
+          "end_date": "2026-11-20",
+          "auto_renew": false,
+          "renewal_term_months": 12,
+          "notice_period_days": 15,
+          "counterparty_taxpayer_id": null,
+          "term": 1,
+          "owner_id": null,
+          "metadata": null,
+          "external_references": [],
+          "created_at": "2026-10-28T12:00:00Z",
+          "updated_at": "2026-10-28T12:01:00Z"
+        }
+      ]
     }
   ],
   "$defs": {
@@ -5379,7 +4966,7 @@
         "copy_receivers": {
           "type": "array",
           "items": {
-            "type": "object"
+            "$ref": "#/$defs/Signer"
           }
         },
         "items": {
@@ -5396,9 +4983,17 @@
           "items": {
             "$ref": "#/$defs/SigningUrl"
           }
+        },
+        "expiration": {
+          "type": "string",
+          "description": "Legacy date when available."
         }
       },
-      "type": "object"
+      "type": "object",
+      "required": [
+        "id",
+        "method"
+      ]
     },
     "AssignmentItem": {
       "properties": {
@@ -5416,14 +5011,16 @@
           ]
         },
         "signer": {
-          "description": "Signer responsible for this item.",
-          "type": "object"
+          "$ref": "#/$defs/Signer"
         },
         "field": {
-          "description": "Field definition associated with the item.",
-          "type": [
-            "object",
-            "null"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Field"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "display_settings": {
@@ -5487,7 +5084,8 @@
                 "Approved",
                 "Declined",
                 "Expired",
-                "Abandoned"
+                "Abandoned",
+                null
               ]
             },
             "completed": {
@@ -5544,7 +5142,13 @@
         "step": {
           "type": "integer"
         }
-      }
+      },
+      "required": [
+        "id",
+        "name",
+        "signed",
+        "step"
+      ]
     },
     "CostEstimate": {
       "description": "Cost breakdown for an assignment plus current account balances.",
@@ -5726,7 +5330,7 @@
           }
         },
         "assignment": {
-          "description": "Expanded assignment data when included via ?expand=assignment; null otherwise.",
+          "description": "Present when an assignment is available. Typed results omit a missing assignment.",
           "oneOf": [
             {
               "$ref": "#/$defs/Assignment"
@@ -5759,9 +5363,21 @@
           "items": {
             "$ref": "#/$defs/DocumentActivity"
           }
+        },
+        "team_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Workspace team on raw document results, null for workspace-wide access."
         }
       },
-      "type": "object"
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "status"
+      ]
     },
     "DocumentActivity": {
       "description": "A document activity event.",
@@ -5846,7 +5462,13 @@
           "type": "string"
         }
       },
-      "type": "object"
+      "type": "object",
+      "required": [
+        "id",
+        "number",
+        "width",
+        "height"
+      ]
     },
     "DocumentVerification": {
       "description": "The verification result for a document looked up by signature hash. When not verified, most fields are null and `is_valid` is false.",
@@ -5906,7 +5528,7 @@
           "type": "boolean"
         },
         "message": {
-          "description": "Reason when not valid.",
+          "description": "Reason for an invalid result or notice that retention erased a verified file.",
           "type": "string"
         },
         "certificated_at": {
@@ -5916,9 +5538,22 @@
             "null"
           ],
           "format": "date-time"
+        },
+        "erased_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Time retention erased the files and personal details. Verification can still succeed."
         }
       },
-      "type": "object"
+      "type": "object",
+      "required": [
+        "hash",
+        "is_valid",
+        "verified_at"
+      ]
     },
     "Field": {
       "description": "A reusable field definition.",
@@ -5958,9 +5593,30 @@
         },
         "is_visible": {
           "type": "boolean"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Texts available for a choice field. Assignment items retain the options offered at send time.",
+          "minItems": 2,
+          "maxItems": 20
+        },
+        "display": {
+          "type": "string",
+          "enum": [
+            "menu",
+            "radio"
+          ]
         }
       },
-      "type": "object"
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name"
+      ]
     },
     "FieldValidationResult": {
       "description": "A per-field result from a multi-field validation.",
@@ -5978,7 +5634,13 @@
           "type": "string"
         }
       },
-      "type": "object"
+      "type": "object",
+      "required": [
+        "field_id",
+        "type",
+        "success",
+        "error_message"
+      ]
     },
     "NotificationHistoryEntry": {
       "description": "A single notification delivery record for a signer channel.",
@@ -5999,6 +5661,18 @@
           "type": [
             "string",
             "null"
+          ],
+          "enum": [
+            "MailboxFull",
+            "AddressNotFound",
+            "AddressSuppressed",
+            "ContentRejected",
+            "MarkedAsSpam",
+            "NotOnWhatsapp",
+            "RecipientRestricted",
+            "NotSent",
+            "Unknown",
+            null
           ]
         },
         "error_message": {
@@ -6022,7 +5696,11 @@
           "format": "date-time"
         }
       },
-      "type": "object"
+      "type": "object",
+      "required": [
+        "event",
+        "status"
+      ]
     },
     "PaginationMeta": {
       "type": "object",
@@ -6056,7 +5734,12 @@
         "verification": {
           "type": "string"
         }
-      }
+      },
+      "required": [
+        "id",
+        "name",
+        "email"
+      ]
     },
     "Signer": {
       "description": "A signing party belonging to a workspace account.",
@@ -6094,9 +5777,25 @@
         },
         "has_accepted_terms": {
           "type": "boolean"
+        },
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "pt-BR",
+            "en",
+            null
+          ],
+          "description": "Chosen by the signer. A null preference defaults email to Brazilian Portuguese."
         }
       },
-      "type": "object"
+      "type": "object",
+      "required": [
+        "id",
+        "full_name"
+      ]
     },
     "SigningUrl": {
       "properties": {
@@ -6142,8 +5841,15 @@
           ]
         },
         "status": {
-          "description": "One of uploading, uploaded, processing, ready, failed.",
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "New",
+            "Uploading",
+            "Uploaded",
+            "Processing",
+            "Ready",
+            "Failed"
+          ]
         },
         "pages": {
           "type": "array",
@@ -6195,7 +5901,12 @@
           "format": "date-time"
         }
       },
-      "type": "object"
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "status"
+      ]
     },
     "TemplateFieldPlacement": {
       "properties": {
@@ -6314,7 +6025,8 @@
       "properties": {
         "resource": {
           "type": "string",
-          "const": "document_contract"
+          "const": "document_contract",
+          "description": "Only on single-resource results."
         },
         "document_id": {
           "type": "string"
@@ -6442,9 +6154,23 @@
       },
       "type": "object",
       "required": [
-        "resource",
         "document_id",
-        "status"
+        "status",
+        "counterparty_name",
+        "counterparty_taxpayer_id",
+        "value",
+        "currency",
+        "start_date",
+        "end_date",
+        "auto_renew",
+        "renewal_term_months",
+        "notice_period_days",
+        "term",
+        "owner_id",
+        "metadata",
+        "external_references",
+        "created_at",
+        "updated_at"
       ]
     },
     "DocumentContractAmendment": {
@@ -6452,7 +6178,8 @@
       "properties": {
         "resource": {
           "type": "string",
-          "const": "document_contract_amendment"
+          "const": "document_contract_amendment",
+          "description": "Only on single-resource results."
         },
         "document_id": {
           "description": "This document, the instrument.",
@@ -6539,9 +6266,20 @@
       },
       "type": "object",
       "required": [
-        "resource",
         "document_id",
-        "status"
+        "document_name",
+        "parent_document_id",
+        "relation_type",
+        "number",
+        "status",
+        "document_status",
+        "apply_error",
+        "currency",
+        "terms",
+        "changes",
+        "applied_at",
+        "created_at",
+        "updated_at"
       ]
     },
     "ResendCostEstimate": {

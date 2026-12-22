@@ -2,11 +2,9 @@
 
 *[Leia em português](README.md) · English*
 
-Send PDFs or saved templates for electronic signature in Brazil from your AI assistant.
-Use Email, WhatsApp, biometric ID and liveness, or ICP-Brasil A1/A3 certificates;
-track signatures, send reminders, download certified PDFs and manage contract terms.
-The plugin connects to `https://mcp.assinafy.com.br/mcp` with OAuth 2.1 and adds the
-`signing` skill. No API key, client secret or local server is needed.
+Send PDFs or saved templates for signature in Brazil, track signers and manage contracts.
+The plugin adds the `signing` skill and connects to `https://mcp.assinafy.com.br/mcp`
+with OAuth 2.1. No API key, client secret or local server is needed.
 
 ## Install
 
@@ -61,16 +59,18 @@ Reconnect to change workspaces. Public signature-hash verification needs no sign
 
 ## Complete signing flow
 
-1. **Find or upload.** Resolve an existing document by name, or upload a PDF (up to 25 MiB).
+1. **Find or upload.** Find an existing document or upload a PDF (up to 25 MiB and 2,000 pages).
    Uploading alone sends nothing. Wait for `metadata_ready` when placing fields.
 2. **Prepare recipients.** Reuse contacts or create authorized ones. Choose verification,
    one compatible notification channel per signer, signing order and optional copy receivers.
    The CPF/CNPJ for certificate or biometric signing (valid CPF) is saved on the contact in Assinafy.
 3. **Choose the source.** For a new PDF and up to 10 Email signers, use
-   `assinafy_send_pdf_for_signature`. For other methods, order or copies, upload then
-   use `assinafy_create_assignment`. For templates, find roles and fields, validate values,
+   `assinafy_send_pdf_for_signature`. For other methods or signing order, upload then
+   use `assinafy_create_assignment`. For templates, check roles and fields, validate each value,
    and use `assinafy_create_document_from_template`. Inline template contacts are Email-only;
    other methods need saved signer IDs. Certificate templates must have no placed signer fields.
+   For copies, use a template's `CopyReceiver` role with an email or set up copies in Assinafy.
+   Direct requests can omit copy recipients. Check the assignment before reporting success.
 4. **Preview and send.** Set `estimate_only: true` on the PDF, assignment, template or
    reminder tool to see current costs, balances and blocking reasons. PDF previews retain
    the uploaded document; reuse its ID to send. Other previews create no records or messages.
@@ -83,9 +83,9 @@ Reconnect to change workspaces. Public signature-hash verification needs no sign
    liveness, reviews the document, fills fields and signs or declines. The assistant cannot
    sign, accept terms or enter codes. Later steps are notified after earlier steps finish.
 6. **Follow up.** Read document status and each signer's notification history (`sent`,
-   `delivered`, `opened`, `failed`); sending is not proof of delivery or signature. WhatsApp
-   history and paged activities provide further detail. Remind only a pending signer in the
-   active step, once per request. Set or clear the deadline without sending a reminder.
+   `delivered`, `opened`, `failed`). A scanner can trigger an open. Check failures before resending.
+   Remind a notified, pending signer in the active step once per request, before expiry.
+   A preview checks cost only. Set or clear the deadline without sending a reminder.
    Contact changes invalidate unverified links; verified channels on unfinished documents
    cannot change. Send another reminder only when requested.
 7. **Wait for certification.** After signing, wait through `certificating` to `certificated`.
@@ -93,24 +93,24 @@ Reconnect to change workspaces. Public signature-hash verification needs no sign
    `pending_identity_review` waits for approval. Rejection cancels with cancellation notices.
 8. **Download and verify.** Download the `certificated` artifact when present. Other artifacts
    are `original`, `certificate-page`, `bundle` and `pades`; page images have their own tool.
-   Save binary results as files. Verify the `verification_code` or printed hash publicly;
-   `verified_at` is the time of the check.
+   Use `pades` for original ICP-Brasil signatures. Verify the `verification_code` or printed
+   hash publicly. `verified_at` dates the check. An erased file can still verify with `erased_at`.
 9. **Recover or delete.** Writes are not retried automatically. If a composite send fails
    after upload, inspect the retained document and continue from it. Delete only on request
-   and in a deletable state. If an expired request cannot be extended, prepare a new request.
+   and in a deletable state. Deleting during signing or identity review cancels the request
+   and notifies signers and the owner. To cancel and keep the file, use Assinafy.
 
-In ChatGPT Work, ask to watch a document for status changes or the signed copy.
-Other clients check when asked. Compatible MCP Apps hosts display status, review,
-field-placement and contract cards; other hosts receive text/JSON.
+ChatGPT Work can watch for status changes or the signed copy. Other clients check on request.
+MCP Apps hosts can display status, review, placement and contract cards. Other hosts get text/JSON.
 
 ## Methods, costs and statuses
 
-| Verification | Requirements | Cost |
-|---|---|---|
-| Email | Email address; Email notification | Use the current estimate |
-| WhatsApp (`Whatsapp`) | E.164 phone; WhatsApp notification; paid plan | Use the current estimate |
-| Certificate (`DigitalCertificate`) | Virtual assignment; feature enabled; matching CPF/CNPJ; alone in its signing step | Use the current estimate |
-| Biometrics (`IdDocumentFaceMatchBasic`) | Feature enabled; valid CPF; ID photos and liveness | Use the current estimate |
+| Verification | Requirements |
+|---|---|
+| Email | Email address and notification |
+| WhatsApp (`Whatsapp`) | E.164 phone, WhatsApp notification and paid plan |
+| Certificate (`DigitalCertificate`) | Virtual assignment, feature enabled, matching CPF/CNPJ and a separate signing step |
+| Biometrics (`IdDocumentFaceMatchBasic`) | Feature enabled, valid CPF, ID photos and liveness |
 
 Certificate and biometric verification accept either Email or WhatsApp notification.
 All steps must be set or all omitted; numbered steps are contiguous from 1. A CPF signer
@@ -122,8 +122,8 @@ check `has_sufficient_resources` and `blocking_reason`, not just the displayed b
 |---|---|:---:|
 | `uploading`, `uploaded`, `metadata_processing` | Processing | no |
 | `metadata_ready` | Ready | yes |
-| `pending_signature` | Waiting for signatures | yes |
-| `pending_identity_review` | Waiting for account identity review | no |
+| `pending_signature` | Waiting for signatures or queued for certification | yes |
+| `pending_identity_review` | Waiting for account identity review | yes |
 | `certificating`, `certificated` | Certifying / certified | no |
 | `expired`, `rejected_by_signer`, `rejected_by_user`, `failed` | Expired, declined or failed | yes |
 
@@ -159,22 +159,21 @@ and [complete input and response schemas](skills/signing/references/tool-payload
 | Contracts | `browse_contracts`, `update_contract` |
 
 Lists normally return 20 records, capped at 50 by the API; follow returned pagination metadata.
-Template authoring, envelopes, embedded signing, scheduled sends, webhooks, identity review
-and account administration are [REST API / Assinafy features](https://api.assinafy.com.br/v1/docs),
-not additional tools or arguments in this plugin. Paid plans support up to three account
-webhook endpoints; save signing secrets at creation. Account webhooks are independent of MCP Events.
+Use [Assinafy or the REST API](https://api.assinafy.com.br/v1/docs) for template authoring,
+approvals, signing capacities, automatic reminders, envelopes, embedded signing, scheduled sends,
+identity review and administration. Paid plans support up to three webhook endpoints.
+Save signing secrets at creation. Account webhooks are independent of MCP Events.
 
 ## Examples
 
 - “Send contract.pdf to Ana Example, ana@example.com, for signature.”
 - “Preview the cost of biometric signing without sending.”
-- “Use the NDA template, then let me review before sending.”
+- “Check the NDA template's roles and costs before sending.”
 - “Has everyone signed? Remind Ana if she is still pending in the active step.”
 - “Download the signed contract and check its signature hash.”
 
 ## Connect without the plugin
 
-For tools without the skill, use a remote OAuth MCP connector with the same URL.
 Claude Code: `claude mcp add --transport http assinafy https://mcp.assinafy.com.br/mcp`, then `/mcp`.
 Codex/IDE: `codex mcp add assinafy --url https://mcp.assinafy.com.br/mcp`, then the login command above.
 VS Code MCP settings: `{"servers":{"assinafy":{"type":"http","url":"https://mcp.assinafy.com.br/mcp"}}}`.
@@ -185,7 +184,8 @@ VS Code MCP settings: `{"servers":{"assinafy":{"type":"http","url":"https://mcp.
 |---|---|
 | Authentication required, `401`, wrong workspace | Disconnect/clear authentication and reconnect in the client |
 | `403 insufficient_scope` | Reconnect and approve the permission named in the error |
-| Plan or balance refusal | Check the estimate and feature entitlement; do not repeat the send |
+| Plan or balance refusal | Check the estimate and feature access before sending |
+| `MfaSetupRequired` / `InactiveWorkspaceMember` | Set up MFA in Assinafy or contact the workspace owner |
 | `429` / `503` | Respect `Retry-After` / wait for service recovery; inspect state before retrying writes |
 | Signed PDF unavailable | Wait for certification or resolve identity review in Assinafy |
 | Retained-document error | Continue from that document instead of uploading again |

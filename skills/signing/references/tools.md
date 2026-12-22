@@ -2,17 +2,21 @@
 
 Every tool exposed by `https://mcp.assinafy.com.br/mcp`, with the Assinafy
 REST operation it calls, its arguments, a request and a response. Arguments are sent
-as the MCP `tools/call` `arguments` object. Successful JSON results arrive both as
-`structuredContent` and as the same JSON in a text block, except binary downloads:
-their base64 is only in `structuredContent`, with a short text summary. Responses
-below show the JSON. IDs, names, emails and dates are fictional.
+as the MCP `tools/call` `arguments` object. Read `structuredContent` for JSON results.
+Cards and binary downloads have a separate text summary. Base64 appears only in
+`structuredContent`. Deletion returns text alone. IDs, names, emails and dates are fictional.
 
 For every complete input and response schema, including optional fields and cost
-previews, read [tool-payloads.json](tool-payloads.json). It matches MCP server v3.7.2;
+previews, read [tool-payloads.json](tool-payloads.json). It matches MCP server v3.7.3;
 the sections below provide the conversational flow and representative payloads.
+Each tool's `requestExample` pairs with `responseExample`. For variants such as
+contract actions, match `additionalRequestExamples` and `additionalResponseExamples`
+by index. The four cost previews have separate estimate pairs.
 
-`account_id` is optional everywhere it appears. The workspace comes from the OAuth
-grant; a value that differs from the grant is rejected.
+Omit `account_id`. The OAuth grant selects the workspace and a different ID is rejected.
+Use the MCP argument names below. REST parameters such as `sign_as`, `approvers`,
+`allow_handoff`, `require_scroll_to_end`, `embedded`, `team_id` and automatic `reminder`
+are unavailable here. If the user needs one, stop before sending and use Assinafy.
 
 ## Conventions
 
@@ -35,7 +39,11 @@ grant; a value that differs from the grant is rejected.
     `CreditCeilingExceeded` appear in the error text with any field errors.
 - **Transport**: HTTP `401` with `WWW-Authenticate: Bearer resource_metadata=...` starts
   the OAuth sign-in; `403 insufficient_scope` asks for more scopes; `429` honours
-  `Retry-After`; `503` means Assinafy authorization is temporarily unavailable.
+  `Retry-After`. A `503` may also mean the service could not check sending capacity.
+  On `FreePlanEmailLimit` wait until the indicated time. For `FreePlanSignerLimit`
+  or `PlanRestricted`, report the plan limit. Complete `MfaSetupRequired` in
+  Assinafy. `InactiveWorkspaceMember` needs a workspace owner. Check the current
+  document after any interrupted send before deciding whether to continue.
 
 ## Cost previews
 
@@ -47,7 +55,8 @@ Estimates reserve nothing; Assinafy rechecks eligibility and balances at send ti
 Null `document_balance` or `credit_balance` means unlimited, not zero. Prices depend
 on the workspace's plan; use the returned breakdown instead of hard-coded rates.
 Reminder previews use `total`, `credit_balance` and `has_sufficient_credits` and
-consume no document; they do not return the signature estimate's balance fields.
+consume no document. They do not check deadlines or reminder limits. A successful
+template estimate does not guarantee permission to send from a team template.
 
 To cap spending, pass the preview's `total_credits` as `max_total_credits` on the
 send (PDF, assignment, template, review card or placement card). Zero allows only a
@@ -109,7 +118,9 @@ Returned by `assinafy_get_document`, `assinafy_list_documents` items,
     }
   ],
   "is_closed": false,
-  "signing_url": "https://app.assinafy.com.br/sign/1f0a2b3c4d5e6f708192a3b4c5d6",
+  "signing_url": "<SIGNING_URL>",
+  "verification_code": null,
+  "verification_url": null,
   "assignment": {
     "id": "3b0c1d2e3f405162738495a6b7c8",
     "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
@@ -146,7 +157,7 @@ Returned by `assinafy_get_document`, `assinafy_list_documents` items,
       ]
     },
     "signing_urls": [
-      {"signer_id": "4c0d1e2f30415263748596a7b8c9", "url": "https://app.assinafy.com.br/sign/1f0a2b3c4d5e6f708192a3b4c5d6?email=ana%40example.com"}
+      {"signer_id": "4c0d1e2f30415263748596a7b8c9", "url": "<SIGNING_URL>", "embedded": false}
     ]
   },
   "created_at": "2026-10-10T13:42:23Z",
@@ -156,17 +167,20 @@ Returned by `assinafy_get_document`, `assinafy_list_documents` items,
 
 - In `assinafy_get_document`, `assinafy_list_documents`,
   `assinafy_create_document_from_template` and `assinafy_set_assignment_expiration`
-  results, empty or null fields are omitted (`assignment` until signatures are
+  results, some empty or null fields are omitted (`assignment` until signatures are
   requested, `template_id` unless generated from a template, empty `tags`,
-  `copy_receivers`, `items`). `verification_code` and `verification_url` are always
+  `copy_receivers`, `items`). Clearing the deadline returns `expires_at: null`.
+  Document fields `verification_code` and `verification_url` are always
   present and null until certification. Signers preserve `government_id` and
   `identity_verification_status` when supplied; read the contact before a certificate
   or biometric request (the CPF/CNPJ is saved in Assinafy, not through the MCP).
   `InReview` requires manual review in Assinafy.
   `assinafy_create_assignment` and `assinafy_rename_document` return Assinafy's
-  response unchanged, including nulls, `government_id`, `items` and `signing_urls`.
+  response unchanged. Raw results can include `team_id` on the document and `language`
+  on contacts. Read-only access omits `signing_urls`. An embedded signer can have a null URL.
 - `artifacts` gains `certificated`, `certificate-page` and `bundle` (and `pades` where
-  enabled) after certification. `is_closed` becomes `true`; `verification_code` and
+  signed with ICP-Brasil) after certification. Download `pades` for the signers'
+  digital signatures. The certified PDF flattens them. `is_closed` becomes `true`. `verification_code` and
   `verification_url` identify the public certificate verification. Workspace detail
   responses include `has_contract` when contract tracking is available; an omitted
   key means unknown.
@@ -182,8 +196,8 @@ Returned by `assinafy_get_document`, `assinafy_list_documents` items,
 |---|---|:---:|
 | `uploading`, `uploaded`, `metadata_processing` | Upload received, pages being processed | no |
 | `metadata_ready` | Pages ready; can be prepared or sent | yes |
-| `pending_signature` | Signature request sent | yes |
-| `pending_identity_review` | All signed; account identity review required | no |
+| `pending_signature` | Awaiting signatures or queued for certification | yes |
+| `pending_identity_review` | All signed, account identity review required | yes |
 | `certificating` | All signed; certificate being applied | no |
 | `certificated` | Signed and certified; artifacts available | no |
 | `expired` | Assignment expired | yes |
@@ -216,10 +230,23 @@ Used by `assinafy_create_assignment`, `assinafy_review_signature_request` and `a
   the contact in Assinafy. The signer consents and provides ID photos and liveness on
   Assinafy's signing page; never ask for or pass biometric data in chat or tool
   arguments. Use `estimate_only` for its per-signer cost. `InReview` is resolved by
-  the account in Assinafy; `pending_identity_review` holds certification until approval.
+  the account in Assinafy. `pending_identity_review` holds certification until approval.
+  Rejection puts the document in `rejected_by_user` and sends cancellation notices
+  to signers and copy recipients. The review note stays private.
 - `verification_method` takes a method name only; no tool accepts identity evidence.
 - Email verification pairs with Email notification, Whatsapp with Whatsapp;
   certificate and biometric verification accept either channel, one per signer.
+  Use one entry per contact. The plugin cannot assign two signing capacities to one person.
+
+### Copy recipients
+
+Use a saved template's optional `CopyReceiver` role with a contact that has an
+email address. Otherwise set up copies in Assinafy before sending. Direct assignments,
+including review and placement cards, accept `copy_receivers` but can silently omit
+them. REST takes `copy_receiver_ids`, which is not a tool argument. If a copy is
+required, do not proceed with a direct send. After a send, match each requested ID
+against `assignment.copy_receivers`. Report missing recipients without sending a
+second assignment or making them signers.
 
 ### Collect entries
 
@@ -240,6 +267,8 @@ Required for `method: "collect"`. One object per page:
 
 Geometry is in pixels of Assinafy's 150-DPI page image, from the top-left corner; keep
 each rectangle inside the page `width` and `height` from `assinafy_get_document`.
+Use nonnegative `left` and `top` and positive `width`, `height` and `fontSize`.
+Every signer must have a field, and each placement must name a participating signer.
 `field_id` comes from `assinafy_list_fields` with `include_standard: true` (types
 `signature`, `initial`, `signatureDate`, plus input fields).
 
@@ -275,7 +304,9 @@ Response:
       "name": "Contrato de Servicos.pdf",
       "status": "pending_signature",
       "artifacts": {"original": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/download/original"},
-      "signing_url": "https://app.assinafy.com.br/sign/1f0a2b3c4d5e6f708192a3b4c5d6",
+      "signing_url": "<SIGNING_URL>",
+      "verification_code": null,
+      "verification_url": null,
       "created_at": "2026-10-10T13:42:23Z",
       "updated_at": "2026-10-10T13:42:38Z"
     }
@@ -284,7 +315,7 @@ Response:
 }
 ```
 
-Each item has the [Document](#document) fields except `resource`; `is_closed` appears only when `true`.
+Items can include pages and the assignment (omitted above). `is_closed` appears only when true.
 
 ### `assinafy_get_document`
 
@@ -350,8 +381,10 @@ API: `GET /v1/documents/{documentId}/assignments/{assignmentId}/whatsapp-notific
 Required: `document_id`, `assignment_id`
 Optional: none
 
-WhatsApp delivery history only; email history is in each assignment signer's
-`notification_history`.
+This lists rendered WhatsApp messages. Check `assignment.signers[].notification_history`
+for delivery on either channel. Email delivery and open events are absent from
+document activities. The separate REST notification history adds `delivered_at` and
+`opened_at`. The plugin exposes delivery stages through `assinafy_get_document`.
 
 Request:
 
@@ -359,7 +392,7 @@ Request:
 {"document_id": "1f0a2b3c4d5e6f708192a3b4c5d6", "assignment_id": "3b0c1d2e3f405162738495a6b7c8"}
 ```
 
-Response (`sent_at` is an RFC 3339 timestamp; in sandbox, messages are simulated):
+Response (`sent_at` is an RFC 3339 timestamp):
 
 ```json
 {
@@ -376,8 +409,8 @@ Response (`sent_at` is an RFC 3339 timestamp; in sandbox, messages are simulated
 }
 ```
 
-An assignment without WhatsApp notifications returns `{"data": []}`. Button URLs may
-carry signer access codes; never show or use them.
+An assignment without WhatsApp notifications returns `{"data": []}`. Button URLs
+are stripped. Never quote message bodies containing codes or signer access links.
 
 ### `assinafy_show_document`
 
@@ -424,7 +457,7 @@ Required: `file_name`, `file_base64`
 Optional: `account_id`
 
 Uploads without inviting anyone. `file_name` ends in `.pdf`; the decoded PDF is at most
-25 MiB and must contain `%PDF-` within its first 1 KiB.
+25 MiB and 2,000 pages and must contain `%PDF-` within its first 1 KiB.
 
 Request:
 
@@ -442,7 +475,7 @@ API: `PATCH /v1/documents/{documentId}`
 Required: `document_id`, `name`
 Optional: none
 
-Allowed before an assignment exists. `name` is 1–255 characters; Assinafy removes
+Allowed in `uploaded` or `metadata_ready` before an assignment exists. `name` is 1–255 characters. Assinafy removes
 diacritics and replaces unsupported characters with dashes.
 
 Request:
@@ -470,7 +503,7 @@ Optional: `message`, `expires_at`, `max_wait_secs`, `poll_secs`, `account_id`, `
 Uploads, waits for processing, creates or reuses each signer by exact email, and sends
 a `virtual` request with Email verification and Email notification. `signers` items
 are `{full_name, email}`; duplicate emails are rejected. `max_wait_secs` is 1–600
-(default 30); `poll_secs` defaults to 2. One call accepts at most 10 signers and
+(default 30). `poll_secs` defaults to 2 and cannot exceed the wait. One call accepts at most 10 signers and
 has an end-to-end deadline of `max_wait_secs` plus two minutes. `expires_at` is an
 ISO 8601 date or date-time; `max_total_credits` caps the send at the
 [previewed cost](#cost-previews).
@@ -502,6 +535,8 @@ Response:
     "artifacts": {"original": "https://api.assinafy.com.br/v1/documents/1f0a2b3c4d5e6f708192a3b4c5d6/download/original"},
     "pages": [],
     "is_closed": false,
+    "verification_code": null,
+    "verification_url": null,
     "created_at": "2026-10-10T13:42:23Z",
     "updated_at": "2026-10-10T13:42:23Z"
   },
@@ -527,7 +562,7 @@ and the error says how many seconds remain.
 
 ### `assinafy_create_assignment`
 
-API: `POST /v1/documents/{documentId}/assignments`
+API: `POST /v1/documents/{documentId}/assignments`, `GET /v1/documents/{documentId}` for collect geometry
 With `estimate_only: true`, also uses `POST /v1/documents/{documentId}/assignments/estimate-cost`; see [cost previews](#cost-previews).
 
 Required: `document_id`, `method`, `signers`
@@ -535,8 +570,9 @@ Optional: `entries`, `message`, `expires_at`, `copy_receivers`, `estimate_only`,
 
 `method` is `virtual` (sign the whole document) or `collect` (sign placed fields; needs
 `metadata_ready` and [entries](#collect-entries)). `signers` uses
-[Signer in a request](#signer-in-a-request). `copy_receivers` is a list of signer IDs
-that receive the signed copy without signing. `max_total_credits` caps the send at the
+[Signer in a request](#signer-in-a-request). `virtual` accepts `uploaded`,
+`metadata_processing` and `metadata_ready`. See [copy recipients](#copy-recipients)
+before using `copy_receivers`. `max_total_credits` caps the send at the
 [previewed cost](#cost-previews). Inspect the document first; if it already
 has an `assignment`, follow up instead.
 
@@ -544,7 +580,7 @@ has an `assignment`, follow up instead.
 before both cost estimation and assignment creation with the stable code
 `digital_certificate_requires_virtual`, so no unusable invitation is sent or charged.
 
-Request (signing order, WhatsApp, certificate and a copy receiver):
+Request (signing order, WhatsApp and certificate):
 
 ```json
 {
@@ -555,7 +591,6 @@ Request (signing order, WhatsApp, certificate and a copy receiver):
     {"id": "6e0f102132435465768798a9bacb", "verification_method": "Whatsapp", "notification_methods": ["Whatsapp"], "step": 2},
     {"id": "7f10213243546576879809bacbdc", "verification_method": "DigitalCertificate", "notification_methods": ["Email"], "step": 3}
   ],
-  "copy_receivers": ["80213243546576879809a1cbdced"],
   "message": "Please sign in order",
   "expires_at": "2026-12-31T23:59:59Z"
 }
@@ -577,7 +612,7 @@ Response: Assinafy's assignment, unchanged (abridged here). It also contains `it
     {"id": "6e0f102132435465768798a9bacb", "full_name": "Bruno Example", "email": "bruno@example.com", "whatsapp_phone_number": "+5511900000000", "verification_method": "Whatsapp", "notification_methods": ["Whatsapp"], "step": 2, "notified": false, "completed": false},
     {"id": "7f10213243546576879809bacbdc", "full_name": "Carla Example", "email": "carla@example.com", "verification_method": "DigitalCertificate", "notification_methods": ["Email"], "step": 3, "notified": false, "completed": false}
   ],
-  "copy_receivers": [{"id": "80213243546576879809a1cbdced", "full_name": "Finance Example", "email": "finance@example.com"}],
+  "copy_receivers": [],
   "summary": {"signer_count": 3, "completed_count": 0}
 }
 ```
@@ -586,8 +621,9 @@ Later steps are notified when the previous step completes.
 
 ### `assinafy_create_document_from_template`
 
-API: `POST /v1/accounts/{accountId}/templates/{templateId}/documents`
-(plus signer lookup/creation for entries given by email)
+API: `POST /v1/accounts/{accountId}/templates/{templateId}/documents`,
+`GET /v1/accounts/{accountId}/templates/{templateId}` or `GET /v1/accounts/{accountId}/templates`,
+`GET /v1/accounts/{accountId}/signers` and `POST /v1/accounts/{accountId}/signers` for inline contacts
 With `estimate_only: true`, also uses `POST /v1/accounts/{accountId}/templates/{templateId}/documents/estimate-cost`; see [cost previews](#cost-previews).
 
 Required: `template_id`, `signers`
@@ -642,7 +678,8 @@ Request:
 Response: the generated [Document](#document) with `template_id` set, initially
 `uploaded` with no `assignment` while Assinafy processes it in the background. Poll
 `assinafy_get_document` with bounded checks for the assignment; never create a
-second assignment while processing is pending.
+second assignment while processing is pending. A background failure leaves the
+document `failed` without charging. Inspect the reason before starting over.
 
 ### `assinafy_review_signature_request`
 
@@ -703,6 +740,21 @@ Request:
 
 Response text: `Contrato de Servicos.pdf has 1 pages ready for field placement. ... pages: 1 id 2a0b1c2d3e4f5061728394a5b6c7 1275x1651. Fields: Assinatura (signature, field_id 5d0e1f2031425364758697a8b9ca); ... Nothing has been sent.`
 
+Response (one field shown):
+
+```json
+{
+  "view": "place",
+  "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+  "name": "Contrato de Servicos.pdf",
+  "status": "metadata_ready",
+  "pages": [{"id": "2a0b1c2d3e4f5061728394a5b6c7", "number": 1, "width": 1275, "height": 1651}],
+  "signers": [{"id": "4c0d1e2f30415263748596a7b8c9", "name": "Ana Example", "email": "ana@example.com"}],
+  "fields": [{"id": "5d0e1f2031425364758697a8b9ca", "name": "Assinatura", "type": "signature"}],
+  "request": {"document_id": "1f0a2b3c4d5e6f708192a3b4c5d6", "signers": [{"id": "4c0d1e2f30415263748596a7b8c9"}], "method": "collect"}
+}
+```
+
 ---
 
 ## Follow up
@@ -715,7 +767,13 @@ With `estimate_only: true`, also uses `POST /v1/documents/{documentId}/assignmen
 Required: `document_id`, `assignment_id`, `signer_id`
 Optional: `estimate_only`
 
-Sends one reminder on the signer's channels; may consume notification credits.
+Send once to an already notified, incomplete signer in the active step of an open
+request before its deadline. A reminder can cost credits. A `400` may mean the
+deadline passed or a reminder is in progress. Allow at least two minutes between
+reminders. The workspace can remind a signer up to ten times in the 24 hours
+from the first reminder, counting reminders across an envelope. Do not retry a refusal.
+For `failed` history, inspect `error_code` and `error_message`. Resolve the cause
+before a new authorized reminder. An `opened` event can come from a scanner.
 
 Request:
 
@@ -745,7 +803,8 @@ Optional: none
 
 `expires_at` is an ISO 8601 date or date-time at least one hour in the future, or
 `null` to remove the deadline. A date alone means 23:59 UTC that day; a date-time
-without an offset is UTC, while an explicit offset is honored.
+without an offset is UTC, while an explicit offset is honored. The latest deadline
+is `2106-02-07T06:28:15Z`. Check that the request is still open.
 
 Request:
 
@@ -754,12 +813,17 @@ Request:
 ```
 
 Response: the updated assignment (as in `assinafy_create_assignment`, omitting null or
-empty optional fields) with the new `expires_at`, or without it after removal. No
+empty optional fields) with the new `expires_at`, or `expires_at: null` after removal. No
 reminder is sent.
 
 ---
 
 ## Contacts
+
+Contact results include `language` when available. The signer chooses `pt-BR` or
+`en` on Assinafy's signing page. A null value defaults email to Brazilian Portuguese.
+An undeliverable new address can return `400 InvalidEmail`. Verify the address
+with the user before changing it. Never send government IDs as contact inputs.
 
 ### `assinafy_list_signers`
 
@@ -779,7 +843,7 @@ Response:
 ```json
 {
   "data": [
-    {"id": "4c0d1e2f30415263748596a7b8c9", "full_name": "Ana Example", "email": "ana@example.com", "whatsapp_phone_number": null, "government_id": null, "has_accepted_terms": false}
+    {"id": "4c0d1e2f30415263748596a7b8c9", "full_name": "Ana Example", "email": "ana@example.com", "whatsapp_phone_number": null, "government_id": null, "has_accepted_terms": false, "language": null}
   ],
   "meta": {"current_page": 1, "last_page": 1, "per_page": 20, "total": 1}
 }
@@ -801,7 +865,7 @@ Request:
 Response:
 
 ```json
-{"resource": "signer", "id": "4c0d1e2f30415263748596a7b8c9", "full_name": "Ana Example", "email": "ana@example.com", "whatsapp_phone_number": null, "government_id": null, "has_accepted_terms": false}
+{"resource": "signer", "id": "4c0d1e2f30415263748596a7b8c9", "full_name": "Ana Example", "email": "ana@example.com", "whatsapp_phone_number": null, "government_id": null, "has_accepted_terms": false, "language": null}
 ```
 
 ### `assinafy_create_signer`
@@ -825,7 +889,7 @@ Request:
 Response:
 
 ```json
-{"resource": "signer", "id": "6e0f102132435465768798a9bacb", "full_name": "Bruno Example", "email": "bruno@example.com", "whatsapp_phone_number": "+5511900000000", "government_id": null, "has_accepted_terms": false}
+{"resource": "signer", "id": "6e0f102132435465768798a9bacb", "full_name": "Bruno Example", "email": "bruno@example.com", "whatsapp_phone_number": "+5511900000000", "government_id": null, "has_accepted_terms": false, "language": null}
 ```
 
 ### `assinafy_update_signer`
@@ -840,7 +904,8 @@ Only supplied fields change. Send `null` or an empty string to clear `email` or
 contact in Assinafy, not through the MCP.
 `email` and `whatsapp_phone_number` cannot change while that channel is verified on an
 in-flight document (`400` naming the documents). Changing an unverified channel
-invalidates earlier links and codes; resend only after the correction succeeds.
+invalidates earlier links and codes. The restriction can extend to another
+unfinished document in the same envelope. Resend only when authorized.
 
 Request:
 
@@ -851,7 +916,7 @@ Request:
 Response:
 
 ```json
-{"resource": "signer", "id": "7f10213243546576879809bacbdc", "full_name": "Carla Example", "email": "carla@example.com", "whatsapp_phone_number": "+5511911111111", "government_id": null, "has_accepted_terms": false}
+{"resource": "signer", "id": "7f10213243546576879809bacbdc", "full_name": "Carla Example", "email": "carla@example.com", "whatsapp_phone_number": "+5511911111111", "government_id": null, "has_accepted_terms": false, "language": null}
 ```
 
 ---
@@ -894,13 +959,28 @@ Response:
               "role_id": "a2435465768798091b2c3dedfe0f",
               "label": "Assinatura",
               "display_settings": {"top": 562, "left": 386, "width": 421, "height": 46, "fontSize": 22, "fontFamily": "Arial", "backgroundColor": "#d7f4e0"}
+            },
+            {
+              "id": "2c6ba128347aa789abee11001122",
+              "field_id": "5d0e1f2031425364758697a8b9ca",
+              "role_id": "b3546576879809a12c3d4efe0f10",
+              "label": "Testemunha",
+              "display_settings": {"top": 662, "left": 386, "width": 421, "height": 46, "fontSize": 22}
+            },
+            {
+              "id": "3c6ba128347aa789abee11001122",
+              "field_id": "c46576879809a1b23d4e5f0f1021",
+              "role_id": "4c6ba128347aa789abee11001122",
+              "label": "Empresa",
+              "display_settings": {"top": 162, "left": 386, "width": 421, "height": 46, "fontSize": 22}
             }
           ]
         }
       ],
       "roles": [
         {"id": "a2435465768798091b2c3dedfe0f", "name": "Contratante", "assignment_type": "Signer"},
-        {"id": "b3546576879809a12c3d4efe0f10", "name": "Testemunha", "assignment_type": "Signer"}
+        {"id": "b3546576879809a12c3d4efe0f10", "name": "Testemunha", "assignment_type": "Signer"},
+        {"id": "4c6ba128347aa789abee11001122", "name": "Empresa", "assignment_type": "Editor"}
       ],
       "created_at": "2026-10-02T21:03:39Z",
       "updated_at": "2026-10-02T21:10:08Z"
@@ -909,13 +989,14 @@ Response:
 }
 ```
 
-Roles with `assignment_type` `Signer` need a `assinafy_create_document_from_template` entry. Placement `field_id`
-values are what `editor_fields` uses.
+Use a `Ready` template. Each `Signer` role needs an entry and, for a template with
+signer fields, at least one placement. Use only an Editor placement's `field_id`
+for `editor_fields`. Team membership can affect which templates are visible.
 
 ### `assinafy_get_template`
 
-API: `GET /v1/accounts/{accountId}/templates/{templateId}` (compatibility route, not in
-the public OpenAPI document; prefer `assinafy_list_templates`)
+API: `GET /v1/accounts/{accountId}/templates/{templateId}` (compatibility lookup).
+On `404` the server searches `GET /v1/accounts/{accountId}/templates` by ID across pages.
 
 Required: `template_id`
 Optional: `account_id`
@@ -948,7 +1029,7 @@ Response:
   "data": [
     {"id": "5d0e1f2031425364758697a8b9ca", "name": "Assinatura", "type": "signature", "regex": null, "is_pre_defined": true, "is_active": true, "is_required": true, "is_standard": true, "is_read_only": false, "is_visible": true},
     {"id": "f798a9bacbdcedfe0f1021324354", "name": "Data de Assinatura", "type": "signatureDate", "regex": null, "is_pre_defined": true, "is_active": true, "is_required": true, "is_standard": true, "is_read_only": true, "is_visible": true},
-    {"id": "08a9bacbdcedfe0f102132435465", "name": "CNPJ", "type": "cnpj", "regex": null, "is_pre_defined": true, "is_active": true, "is_required": false, "is_standard": false, "is_read_only": false, "is_visible": true}
+    {"id": "c46576879809a1b23d4e5f0f1021", "name": "Empresa", "type": "companyName", "regex": null, "is_pre_defined": true, "is_active": true, "is_required": false, "is_standard": false, "is_read_only": false, "is_visible": true}
   ]
 }
 ```
@@ -963,10 +1044,12 @@ Optional: `account_id`
 Request:
 
 ```json
-{"field_id": "08a9bacbdcedfe0f102132435465"}
+{"field_id": "c46576879809a1b23d4e5f0f1021"}
 ```
 
-Response: one field definition, as in `assinafy_list_fields`.
+Response: one field definition, as in `assinafy_list_fields`. For `type: "choice"`,
+`choices` lists the allowed texts and `display` is `menu` or `radio`. Use the exact
+text. Existing assignments retain the choices offered when they were created.
 
 ### `assinafy_validate_fields`
 
@@ -975,13 +1058,13 @@ API: `POST /v1/accounts/{accountId}/fields/validate-multiple`
 Required: `values`
 Optional: `account_id`
 
-`values` is `[{field_id, value}]`. Creates nothing. Keep identifiers with leading zeros
-as strings.
+`values` is `[{field_id, value}]`. Check every `success` before sending. A successful
+tool call can contain invalid fields. Creates nothing. Preserve leading zeros as text.
 
 Request:
 
 ```json
-{"values": [{"field_id": "08a9bacbdcedfe0f102132435465", "value": "11.222.333/0001-81"}, {"field_id": "19bacbdcedfe0f10213243546576", "value": "not-an-email"}]}
+{"values": [{"field_id": "19bacbdcedfe0f10213243546576", "value": "ana@example.com"}, {"field_id": "cbfd35c76af098765432100098ab", "value": "not-an-email"}]}
 ```
 
 Response:
@@ -989,8 +1072,8 @@ Response:
 ```json
 {
   "data": [
-    {"field_id": "08a9bacbdcedfe0f102132435465", "type": "cnpj", "success": true, "error_message": ""},
-    {"field_id": "19bacbdcedfe0f10213243546576", "type": "email", "success": false, "error_message": "\"o valor de entrada\" não é um endereço de e-mail válido."}
+    {"field_id": "19bacbdcedfe0f10213243546576", "type": "email", "success": true, "error_message": ""},
+    {"field_id": "cbfd35c76af098765432100098ab", "type": "email", "success": false, "error_message": "\"o valor de entrada\" não é um endereço de e-mail válido."}
   ]
 }
 ```
@@ -1008,7 +1091,8 @@ Optional: `artifact`
 
 `artifact` is `original` (default), `certificated`, `certificate-page`, `pades` or
 `bundle`. Download `certificated` only when the status is `certificated` and the
-document's `artifacts` lists it. Binary limit 64 MiB.
+document's `artifacts` lists it. `bundle` is a ZIP with the original, certified PDF,
+certificate page and `pades` when present. Binary limit 64 MiB.
 The base64 is returned only in `structuredContent`; text content is a short summary.
 
 Request:
@@ -1073,6 +1157,7 @@ Response (valid):
   "completed_count": 2,
   "completed_at": "2026-10-11T09:15:00Z",
   "certificated_at": "2026-10-11T09:15:04Z",
+  "erased_at": null,
   "verified_at": "2026-10-12T10:00:00Z",
   "message": ""
 }
@@ -1081,11 +1166,13 @@ Response (valid):
 Response (unknown or unsigned; always HTTP 200):
 
 ```json
-{"id": null, "hash": "0000000000000000000000000000000000000000", "is_valid": false, "status": null, "agreement_code": null, "signer_count": null, "completed_count": null, "page_count": null, "completed_at": null, "verified_at": "2026-10-10T13:41:52Z", "message": "Documento não assinado ou não encontrado."}
+{"id": null, "hash": "0000000000000000000000000000000000000000", "is_valid": false, "status": null, "agreement_code": null, "signer_count": null, "completed_count": null, "page_count": null, "completed_at": null, "certificated_at": null, "erased_at": null, "verified_at": "2026-10-10T13:41:52Z", "message": "Documento não assinado ou não encontrado."}
 ```
 
 `completed_at` is the last signature time; `certificated_at` is the first certification
 event time, or null if unavailable. `verified_at` is when this verification ran.
+A non-null `erased_at` means retention removed the files and personal details.
+Report `is_valid` and the erasure date together. Verification can still succeed.
 
 ### `assinafy_delete_document`
 
@@ -1095,6 +1182,11 @@ Required: `document_id`
 Optional: none
 
 Only on the user's explicit request, and only in a deletable [status](#statuses).
+Deleting in `pending_signature` or `pending_identity_review` first cancels the request
+and notifies the signers and owner. Use Assinafy to cancel and keep the document.
+An open envelope can prevent deletion even after removal from the envelope.
+The REST guard `unassigned_only` is unavailable here. If deletion depends on that
+condition, do not substitute a separate read and unconditional delete.
 
 Request:
 
@@ -1107,7 +1199,7 @@ Response text: `Document deleted successfully`
 ## Contract management
 
 Use an existing document, or upload it once through the signing flow. The read tool
-is available without a tracking plan; writes need `documents:write` and a plan
+is available without a tracking plan. Writes need `documents:write` and a plan
 with contract tracking. Both stay in the OAuth workspace. Contract terms are
 independent of the signature deadline.
 
@@ -1153,7 +1245,10 @@ Optional: `account_id`, `counterparty`, `document_id`, `end_date_from`, `end_dat
 for document names. `get` and `related` require `document_id` and reject list
 filters. `get` returns that record or amendment; `related` returns its root and
 family. The app can filter, page, inspect and send a proposed change to chat for
-review. Opening the browser performs no write.
+review. Opening the browser performs no write. List items and nested amendments
+omit `resource`. Single records identify `document_contract` or `document_contract_amendment`.
+When `get` or `related` returns `404`, verify the document and workspace before assuming
+there are no terms. Never create terms solely because a read failed.
 
 Request:
 
@@ -1164,7 +1259,44 @@ Request:
 Response:
 
 ```json
-{"view":"contracts","request":{"action":"list","status":"active","ending_within_days":30,"sort":"end_date"},"result":{"data":[{"resource":"document_contract","document_id":"1f0a2b3c4d5e6f708192a3b4c5d6","status":"active","counterparty_name":"Example Company","end_date":"2027-10-31","term":1,"updated_at":"2026-10-28T12:00:00Z"}]}}
+{
+  "view": "contracts",
+  "request": {
+    "action": "list",
+    "status": "active",
+    "ending_within_days": 30,
+    "sort": "end_date"
+  },
+  "result": {
+    "data": [
+      {
+        "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+        "status": "active",
+        "counterparty_name": "Example Company",
+        "value": 1200.5,
+        "currency": "BRL",
+        "start_date": "2026-10-01",
+        "end_date": "2026-11-20",
+        "auto_renew": false,
+        "renewal_term_months": 12,
+        "notice_period_days": 15,
+        "counterparty_taxpayer_id": null,
+        "term": 1,
+        "owner_id": null,
+        "metadata": null,
+        "external_references": [],
+        "created_at": "2026-10-28T12:00:00Z",
+        "updated_at": "2026-10-28T12:00:00Z"
+      }
+    ],
+    "meta": {
+      "current_page": 1,
+      "last_page": 1,
+      "per_page": 20,
+      "total": 1
+    }
+  }
+}
 ```
 
 ### `assinafy_update_contract`
@@ -1176,7 +1308,10 @@ Optional: `account_id`, `document_id`, `end_date`, `reason`, `term`, `terms`, `u
 Each action additionally requires `document_id`. `set` requires a nonempty `terms`
 object, `renew` requires `term` and `updated_at`, and `terminate` requires
 `updated_at`. The schema rejects fields belonging to another action. `renew`
-accepts an optional new `end_date` and `value`; `terminate` an optional `reason`.
+accepts an optional later `end_date` and `value`. Without a date, renewal uses
+`renewal_term_months` or 12 months by default. It can reopen an expired contract.
+Do not renew a terminated contract. The API refuses it with `400`.
+`terminate` accepts an optional `reason`.
 These writes can trigger Assinafy lifecycle emails and webhooks. Termination
 closes contract tracking; it does not cancel the signature assignment.
 
@@ -1189,5 +1324,24 @@ Request:
 Response:
 
 ```json
-{"resource":"document_contract","document_id":"1f0a2b3c4d5e6f708192a3b4c5d6","status":"active","end_date":"2028-10-31","term":2,"updated_at":"2026-10-28T12:01:00Z"}
+{
+  "resource": "document_contract",
+  "document_id": "1f0a2b3c4d5e6f708192a3b4c5d6",
+  "status": "active",
+  "counterparty_name": "Example Company",
+  "value": 1200.5,
+  "currency": "BRL",
+  "start_date": "2026-10-01",
+  "end_date": "2027-11-20",
+  "auto_renew": false,
+  "renewal_term_months": 12,
+  "notice_period_days": 15,
+  "counterparty_taxpayer_id": null,
+  "term": 2,
+  "owner_id": null,
+  "metadata": null,
+  "external_references": [],
+  "created_at": "2026-10-28T12:00:00Z",
+  "updated_at": "2026-10-28T12:01:00Z"
+}
 ```

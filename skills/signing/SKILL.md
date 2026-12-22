@@ -18,8 +18,9 @@ relevant section before building a non-trivial call.
   accept or pass API keys, tokens or `account_id` overrides; the workspace comes from
   the grant.
 - `assinafy_verify_document` is public and works before sign-in.
-- HTTP `403 insufficient_scope` means the grant lacks a permission; ask the user to
-  reconnect and approve the scopes named in the error. Nothing was sent.
+- For `403 insufficient_scope`, reconnect and approve the missing scopes. For
+  `MfaSetupRequired`, complete MFA setup in Assinafy. For `InactiveWorkspaceMember`,
+  contact a workspace owner.
 
 ## Pick the flow
 
@@ -27,14 +28,15 @@ relevant section before building a non-trivial call.
 |---|---|
 | Send a new PDF to up to 10 people by email | `assinafy_send_pdf_for_signature` |
 | Upload now, send later | `assinafy_upload_document` (optionally `assinafy_rename_document`) → later `assinafy_create_assignment` |
-| Signing order, copy receivers, WhatsApp, biometric or certificate signers | `assinafy_upload_document` (new PDF) → `assinafy_list_signers` / `assinafy_create_signer` → `assinafy_create_assignment` |
+| Signing order, WhatsApp, biometric or certificate signers | `assinafy_upload_document` (new PDF) → `assinafy_list_signers` / `assinafy_create_signer` → `assinafy_create_assignment` |
+| Send a signed copy to another contact | Use a template with a CopyReceiver role or set up [copy recipients](references/tools.md#copy-recipients) in Assinafy |
 | Preview signing or reminder costs | Set `estimate_only: true` on the matching PDF, assignment, template or reminder tool; [cost preview rules](references/tools.md#cost-previews) |
 | Let the user review before sending | `assinafy_review_signature_request` → send only after the user confirms |
 | Place signature/initials/date/input fields on pages | `assinafy_place_fields`, or `assinafy_create_assignment` with `method: "collect"` and `entries` |
-| Use a saved template | `assinafy_list_templates` → `assinafy_list_fields` / `assinafy_validate_fields` → `assinafy_create_document_from_template` |
+| Use a saved template | `assinafy_list_templates` → `assinafy_get_template` → `assinafy_list_fields` / `assinafy_validate_fields` → `assinafy_create_document_from_template` |
 | "Has everyone signed?" | `assinafy_list_documents` → `assinafy_get_document`, or `assinafy_show_document` |
 | "Tell me when it's signed" | ChatGPT Work watches the document through MCP Events on its own; elsewhere, check when asked and never poll |
-| Remind a signer | `assinafy_get_document` (signer not `completed`, already `notified`, in the active `step`) → `assinafy_resend_notification` |
+| Remind a signer | `assinafy_get_document` (open request before its deadline, signer pending and notified in the active step) → `assinafy_resend_notification` |
 | Find contracts or review upcoming renewals | `assinafy_browse_contracts`; read [contract management](references/tools.md#contract-management) |
 | Set terms, link an amendment, renew or terminate | Read with `assinafy_browse_contracts`, then an authorized `assinafy_update_contract`; retain conflict guards |
 | Watch contract notices or lifecycle changes | Subscribe to `contract.activity` when Events are available; Assinafy owns scheduled owner emails |
@@ -48,21 +50,21 @@ relevant section before building a non-trivial call.
 Set per signer in `assinafy_create_assignment`, `assinafy_create_document_from_template`,
 `assinafy_review_signature_request` and `assinafy_place_fields`:
 
-| `verification_method` | Requirements | Credits per signer |
-|---|---|---|
-| `Email` (default) | Signer has an email | Use the cost preview |
-| `Whatsapp` | Signer has `whatsapp_phone_number` (E.164); WhatsApp notification; paid plan | Use the cost preview |
-| `DigitalCertificate` | `method: "virtual"`; ICP-Brasil A1 or A3 certificate; CPF/CNPJ saved on the contact in Assinafy; alone in its `step` (with other signers, set `step` on everyone); Digital Certificate feature enabled | Use the cost preview |
-| `IdDocumentFaceMatchBasic` | ID photos and liveness on Assinafy's signing page; valid CPF saved on the contact in Assinafy; ID Document + Face Match feature enabled | Use the cost preview |
+| `verification_method` | Requirements |
+|---|---|
+| `Email` (default) | Email address and Email notification |
+| `Whatsapp` | `whatsapp_phone_number` (E.164), WhatsApp notification and paid plan |
+| `DigitalCertificate` | `method: "virtual"`, ICP-Brasil A1/A3, matching CPF/CNPJ, separate signing step and Digital Certificate feature |
+| `IdDocumentFaceMatchBasic` | Valid CPF, ID Document + Face Match feature, ID photos and liveness on Assinafy's signing page |
 
 Use the API's cost preview for plan-specific costs, balances and blocking reasons;
 null balances mean unlimited. Reminder previews use `total` and
 `has_sufficient_credits`; signature previews use `total_credits` and
-`has_sufficient_resources`. Estimates do
-not reserve credits. A PDF preview uploads and retains its document; reuse that ID
+`has_sufficient_resources`. Estimates reserve no credits. A PDF preview uploads
+and retains its document. Reuse that ID
 with `assinafy_create_assignment` to send. Other previews create no records or
 messages. `estimate_only` is not accepted by review or placement cards. After a
-preview, pass its `total_credits` as `max_total_credits` on the send (cards too);
+signature preview, pass its `total_credits` as `max_total_credits` on the send (cards too).
 `409 CreditCeilingExceeded` means the price rose and nothing was charged: preview
 again and ask before raising the cap.
 
@@ -71,13 +73,19 @@ uses Email, Whatsapp uses Whatsapp, and certificate/biometric verification accep
 either. Omitted settings are inferred. The common PDF tool always uses Email;
 other methods use the assignment or template flow.
 
-For a saved template, give one entry per Signer role; CopyReceiver roles are
-optional and Editor roles are filled only through `editor_fields`. An inline
+For a ready template, give one entry per Signer role and include requested CopyReceiver
+roles with a working email. Fill Editor roles only through `editor_fields`. Validate
+each value, choosing exact `choices` for a `choice` field. Stop on any failed result. An inline
 `full_name` and `email` contact is Email-only. WhatsApp, certificate and biometric
 signing require an existing signer `id`; create or update the authorized contact
 first. Signer-role steps are all-or-none and contiguous from 1, with a certificate
 signer alone in its step. A template send returns the document as `uploaded` without
 an assignment; check `assinafy_get_document` later and never assign it again.
+
+Direct assignments and their cards can omit `copy_receivers` even on success.
+When copies are required, stop before sending unless a suitable template is available.
+Check the resulting assignment for every intended recipient. Report omissions without
+resending or adding a signer.
 
 `DigitalCertificate` requires a virtual assignment. Refuse
 `assinafy_create_assignment` with any other `method`. Before
@@ -104,18 +112,23 @@ an empty string only when explicitly requested.
 ## Document status
 
 `uploading` → `uploaded` → `metadata_processing` → `metadata_ready` →
-`pending_signature` → `certificating` → `certificated`. Alternatives: `expired` (try
-`assinafy_set_assignment_expiration`; if Assinafy refuses, start over), `rejected_by_signer`, `rejected_by_user`, `failed`.
+`pending_signature` → `certificating` → `certificated`. Other states include `expired`,
+`rejected_by_signer`, `rejected_by_user` and `failed`.
 
 - `identity_verification_status: InReview` requires the account to review identity
   in Assinafy. Once all signers finish, that document waits at
-  `pending_identity_review` until approval;
-  rejection cancels the document. The assistant reports the state and next step.
-- 100% signed can still be `certificating` or `pending_identity_review`. Download the signed PDF only at
+  `pending_identity_review` until approval. Rejection cancels the document and
+  notifies signers and copy recipients. Report the state and next step.
+- All signatures can be in while status is still `pending_signature`, `certificating`
+  or `pending_identity_review`. Download the signed PDF only at
   `certificated` with the `certificated` artifact listed.
-- Deletable states (identity review is not deletable): `metadata_ready`, `pending_signature`, `expired`,
-  `rejected_by_signer`, `rejected_by_user`, `failed`.
-- `collect` assignments need `metadata_ready`; `virtual` can start from `uploaded`.
+- Deletion is allowed in `metadata_ready`, `expired`, `rejected_by_signer`, `rejected_by_user`,
+  `failed`, `pending_signature` and `pending_identity_review`. In the last two states it
+  cancels first and notifies signers and the owner. For cancellation alone, use Assinafy.
+  The plugin cannot guarantee deletion only if unassigned. Never substitute a plain delete.
+- `collect` needs `metadata_ready`. `virtual` also accepts `uploaded` and `metadata_processing`.
+- An erased document can still verify. Report `erased_at` and explain the files are gone.
+  Use the `pades` artifact when the user needs the original ICP-Brasil signatures.
 
 ## Rules
 
@@ -128,11 +141,13 @@ an empty string only when explicitly requested.
 3. Inspect before writing: never upload a document that already has an ID, never create
    a second assignment for a document that has one, and confirm a signer is pending
    before a reminder. Each invitation and reminder can consume credits.
-   `is_sent` does not prove delivery: inspect notification history for `delivered`,
-   `opened` or `failed` before reporting that an invitation arrived.
+   A reminder preview checks cost only. Wait at least two minutes between reminders.
+   Check `notification_history`. Report `failed` with the reason, `sent` or `is_sent`
+   as sent only, `delivered` as delivered and `opened` as a possible automated open.
 4. Writes are not retried automatically and composite calls are not transactional. When
-   an error names a retained `document_id`, inspect it and continue with
-   `assinafy_create_assignment` instead of uploading again.
+   a PDF send error names a retained `document_id`, inspect it and continue with
+   `assinafy_create_assignment` only if it still needs an assignment. For a template,
+   check the background result. Never create a second assignment or upload again.
 5. Files: `file_base64` is the PDF's base64 text (max 25 MiB decoded). Where a shell is
    available, produce it with `base64 -i <file>` rather than reading the PDF as pages;
    large files may exceed what fits in one tool call, so ask the user to upload those
@@ -140,14 +155,16 @@ an empty string only when explicitly requested.
    `structuredContent`; write it to disk (decode with `base64 -d`) instead of printing it.
 6. You cannot sign, accept terms or enter verification codes for anyone. Signing links
    and codes in results are sensitive; never expose them, and use a document's
-   `verification_code` only with `assinafy_verify_document`.
-7. Template authoring, webhook configuration and account administration are done in
-   Assinafy, not through these tools.
+   `verification_code` only with `assinafy_verify_document`. Never disclose government IDs.
+7. For approvals, automatic reminders, signing capacities, handoff, envelopes,
+   template authoring, webhook configuration or account administration, use Assinafy.
+   Never silently drop a requested condition or pass an unsupported REST option.
 
 ## Contract lifecycle
 
 Read [contract management](references/tools.md#contract-management) before a CLM
-write. Reuse the current `updated_at` and, for renewals, `term`. A conflict requires
+write. Reuse the current `updated_at` and, for renewals, `term`. Never renew
+terminated contracts. Expired contracts can be renewed. A conflict requires
 a fresh read and review; a timeout requires inspecting current terms and activities.
 For a signed amendment, set the delta on a separate document linked to the parent
 and let Assinafy apply it after certification. Contract dates differ from signing

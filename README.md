@@ -2,11 +2,9 @@
 
 *Português · [Read in English](README.en.md)*
 
-Envie PDFs ou modelos salvos para assinatura eletrônica no Brasil pelo seu assistente.
-Use e-mail, WhatsApp, documento e biometria com prova de vida ou certificado ICP-Brasil
-A1/A3; acompanhe assinaturas, envie lembretes, baixe PDFs certificados e gerencie contratos.
-O plugin conecta a `https://mcp.assinafy.com.br/mcp` com OAuth 2.1 e adiciona a habilidade
-`signing`. Não exige chave de API, segredo de cliente ou servidor local.
+Envie PDFs ou modelos para assinatura no Brasil, acompanhe signatários e gerencie contratos.
+O plugin adiciona a habilidade `signing` e conecta-se a `https://mcp.assinafy.com.br/mcp`
+com OAuth 2.1. Não exige chave de API, segredo de cliente ou servidor local.
 
 ## Instalar
 
@@ -62,16 +60,18 @@ Reconecte para mudar de workspace. A verificação pública de hash dispensa aut
 
 ## Fluxo completo de assinatura
 
-1. **Localize ou envie o arquivo.** Busque um documento pelo nome ou carregue um PDF de até
-   25 MiB. O upload sozinho não envia convites. Aguarde `metadata_ready` para posicionar campos.
+1. **Localize ou envie o arquivo.** Busque pelo nome ou carregue um PDF de até 25 MiB e 2.000 páginas.
+   O upload não envia convites. Aguarde `metadata_ready` para posicionar campos.
 2. **Prepare os destinatários.** Reutilize contatos ou crie os autorizados. Escolha a verificação,
    um canal de notificação compatível por signatário, a ordem e os destinatários de cópia.
    O CPF/CNPJ exigido por certificado ou biometria (CPF válido) é salvo no contato na Assinafy.
 3. **Escolha a origem.** Para um PDF novo e até 10 signatários por e-mail, use
-   `assinafy_send_pdf_for_signature`. Para outros métodos, ordem ou cópias, faça o upload e
+   `assinafy_send_pdf_for_signature`. Para outros métodos ou ordem de assinatura, faça o upload e
    use `assinafy_create_assignment`. Para modelos, identifique papéis e campos, valide os valores
    e use `assinafy_create_document_from_template`. Contatos informados no pedido de modelo usam
    apenas Email; outros métodos exigem IDs salvos. Modelos com certificado não podem ter campos de signatário.
+   Para cópias, use o papel `CopyReceiver` do modelo com e-mail ou configure as cópias na Assinafy.
+   Pedidos diretos podem omitir destinatários de cópia. Confira a solicitação antes de confirmar o envio.
 4. **Consulte o custo e envie.** Use `estimate_only: true` na ferramenta de PDF, solicitação,
    modelo ou lembrete para obter custos, saldos e bloqueios. A prévia de PDF mantém o documento
    carregado; reutilize seu ID. Outras prévias não criam registros nem mensagens. Nenhuma reserva
@@ -83,35 +83,33 @@ Reconecte para mudar de workspace. A verificação pública de hash dispensa aut
    prova de vida, revisa o documento, preenche campos e assina ou recusa. O assistente não
    assina, aceita termos nem informa códigos. Etapas seguintes recebem o convite após as anteriores.
 6. **Acompanhe.** Consulte o documento e o histórico de notificações de cada signatário
-   (`sent`, `delivered`, `opened`, `failed`); envio não comprova entrega nem assinatura.
-   O histórico de WhatsApp e as atividades paginadas trazem detalhes. Envie um lembrete por
-   pedido, apenas para signatário pendente na etapa ativa. Altere ou remova o prazo sem
-   enviar lembrete. Mudanças de contato invalidam links não verificados; canais já verificados
-   em documentos não concluídos não podem mudar. Reenvie somente quando solicitado.
+   (`sent`, `delivered`, `opened`, `failed`). Filtros de e-mail podem registrar uma abertura.
+   Antes do vencimento, lembre uma vez por pedido quem já foi avisado e está pendente na etapa ativa.
+   A prévia só verifica o custo. Alterar ou remover o prazo não envia lembretes. Mudar o contato
+   invalida links não verificados. Canais já verificados em documentos em andamento ficam bloqueados.
 7. **Aguarde a certificação.** Após as assinaturas, aguarde `certificating` virar `certificated`.
    Identidades em `InReview` exigem análise pela conta na Assinafy; após todas as assinaturas,
    `pending_identity_review` aguarda aprovação. A rejeição cancela e envia avisos de cancelamento.
 8. **Baixe e verifique.** Baixe o artefato `certificated` quando disponível. Outros artefatos
    são `original`, `certificate-page`, `bundle` e `pades`; imagens de páginas têm ferramenta
-   própria. Salve resultados binários em arquivos. Verifique o `verification_code` ou o hash impresso;
-   `verified_at` é a hora da consulta.
+   própria. Use `pades` para as assinaturas ICP-Brasil originais. Verifique o `verification_code`
+   ou hash impresso. `verified_at` indica a consulta. Um arquivo apagado ainda pode ser válido com `erased_at`.
 9. **Recupere ou exclua.** Escritas não são repetidas automaticamente. Se um envio composto
    falhar após o upload, inspecione o documento mantido e continue com ele. Exclua somente
-   quando solicitado e em estado permitido. Se não for possível prorrogar um pedido vencido,
-   prepare outro pedido.
+   quando solicitado e em estado permitido. Excluir durante a assinatura ou análise de identidade
+   cancela o pedido e avisa signatários e proprietário. Para cancelar e manter o arquivo, use a Assinafy.
 
-No ChatGPT Work, peça para acompanhar mudanças de status ou a cópia assinada.
-Outros clientes consultam quando solicitado. Clientes compatíveis com MCP Apps exibem
-cartões de status, revisão, campos e contratos; os demais recebem texto/JSON.
+O ChatGPT Work acompanha o status ou a cópia assinada. Outros clientes consultam sob demanda.
+Clientes MCP Apps exibem cartões de status, revisão, campos e contratos. Os demais recebem texto/JSON.
 
 ## Métodos, custos e estados
 
-| Verificação | Requisitos | Custo |
-|---|---|---|
-| E-mail (`Email`) | Endereço de e-mail; notificação por e-mail | Consulte a estimativa atual |
-| WhatsApp (`Whatsapp`) | Telefone E.164; notificação WhatsApp; plano pago | Consulte a estimativa atual |
-| Certificado (`DigitalCertificate`) | Solicitação virtual; recurso habilitado; CPF/CNPJ compatível; sozinho na etapa | Consulte a estimativa atual |
-| Biometria (`IdDocumentFaceMatchBasic`) | Recurso habilitado; CPF válido; fotos e prova de vida | Consulte a estimativa atual |
+| Verificação | Requisitos |
+|---|---|
+| E-mail (`Email`) | Endereço e notificação por e-mail |
+| WhatsApp (`Whatsapp`) | Telefone E.164, notificação WhatsApp e plano pago |
+| Certificado (`DigitalCertificate`) | Solicitação virtual, recurso habilitado, CPF/CNPJ compatível e etapa exclusiva |
+| Biometria (`IdDocumentFaceMatchBasic`) | Recurso habilitado, CPF válido, fotos e prova de vida |
 
 Certificado e biometria aceitam notificação por e-mail ou WhatsApp. Informe a etapa em todos
 os signatários ou em nenhum; a numeração começa em 1 e não tem lacunas. Um CPF exige e-CPF
@@ -123,8 +121,8 @@ empresa. Custos dependem do plano e do canal. Saldos nulos significam ilimitados
 |---|---|:---:|
 | `uploading`, `uploaded`, `metadata_processing` | Processando | não |
 | `metadata_ready` | Pronto | sim |
-| `pending_signature` | Aguardando assinaturas | sim |
-| `pending_identity_review` | Aguardando análise de identidade pela conta | não |
+| `pending_signature` | Aguardando assinaturas ou na fila de certificação | sim |
+| `pending_identity_review` | Aguardando análise de identidade pela conta | sim |
 | `certificating`, `certificated` | Certificando / certificado | não |
 | `expired`, `rejected_by_signer`, `rejected_by_user`, `failed` | Vencido, recusado ou falhou | sim |
 
@@ -160,22 +158,21 @@ e [schemas completos de entrada e resposta](skills/signing/references/tool-paylo
 | Contratos | `browse_contracts`, `update_contract` |
 
 Listas normalmente retornam 20 registros, com limite de 50 na API; siga os metadados retornados.
-Criação de modelos, envelopes, assinatura incorporada, envios agendados, webhooks, análise de identidade
-e administração são [recursos da API REST / Assinafy](https://api.assinafy.com.br/v1/docs),
-não ferramentas ou argumentos adicionais deste plugin. Planos pagos permitem até três endpoints
-de webhook; salve os segredos de assinatura ao criá-los. Webhooks da conta são independentes de MCP Events.
+Use a [Assinafy ou a API REST](https://api.assinafy.com.br/v1/docs) para criar modelos, definir
+aprovações, qualificar signatários, automatizar lembretes, gerenciar envelopes, incorporar assinaturas,
+agendar envios, analisar identidades e administrar a conta. Planos pagos permitem até três endpoints
+de webhook. Salve os segredos ao criá-los. Webhooks da conta são independentes de MCP Events.
 
 ## Exemplos
 
 - “Envie contrato.pdf para Ana Example, ana@example.com, assinar.”
 - “Consulte o custo de assinatura com biometria sem enviar.”
-- “Use o modelo NDA e me deixe revisar antes de enviar.”
+- “Confira os papéis e custos do modelo NDA antes de enviar.”
 - “Todos assinaram? Lembre Ana se ainda estiver pendente na etapa ativa.”
 - “Baixe o contrato assinado e confira o hash da assinatura.”
 
 ## Conectar sem o plugin
 
-Para ferramentas sem a habilidade, use um conector MCP remoto com OAuth e a mesma URL.
 Claude Code: `claude mcp add --transport http assinafy https://mcp.assinafy.com.br/mcp`, depois `/mcp`.
 Codex/IDE: `codex mcp add assinafy --url https://mcp.assinafy.com.br/mcp`, depois o login acima.
 Configuração MCP do VS Code: `{"servers":{"assinafy":{"type":"http","url":"https://mcp.assinafy.com.br/mcp"}}}`.
@@ -186,6 +183,7 @@ Configuração MCP do VS Code: `{"servers":{"assinafy":{"type":"http","url":"htt
 |---|---|
 | Autenticação exigida, `401`, workspace errado | Desconecte/limpe a autenticação e reconecte no cliente |
 | `403 insufficient_scope` | Reconecte e aprove a permissão indicada |
+| `MfaSetupRequired` / `InactiveWorkspaceMember` | Configure a autenticação multifator na Assinafy ou fale com o proprietário |
 | Bloqueio de plano ou saldo | Confira estimativa e recursos habilitados; não repita o envio |
 | `429` / `503` | Respeite `Retry-After` / aguarde o serviço; inspecione o estado antes de repetir escritas |
 | PDF assinado indisponível | Aguarde certificação ou resolva a análise de identidade na Assinafy |

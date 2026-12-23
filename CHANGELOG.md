@@ -4,6 +4,12 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.2] - 2026-12-22
+
+### Fixed
+
+- The Assinafy icon is now in the location recommended by the Claude directory.
+
 ## [1.4.1] - 2026-12-22
 
 ### Fixed
@@ -141,6 +147,7 @@ All notable changes to this plugin are documented here. The format follows
 - README in Portuguese and English covering installation, sign-in, the complete
   signing flow, signer experience, troubleshooting and other MCP clients.
 
+[1.4.2]: https://github.com/assinafy/agent-plugin/releases/tag/assinafy--v1.4.2
 [1.4.1]: https://github.com/assinafy/agent-plugin/releases/tag/assinafy--v1.4.1
 [1.4.0]: https://github.com/assinafy/agent-plugin/releases/tag/assinafy--v1.4.0
 [1.3.2]: https://github.com/assinafy/agent-plugin/releases/tag/assinafy--v1.3.2

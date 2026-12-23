@@ -3,51 +3,7 @@
 *Português · [Read in English](README.en.md)*
 
 Envie PDFs ou modelos para assinatura no Brasil, acompanhe signatários e gerencie contratos.
-O plugin adiciona a habilidade `signing` e conecta-se a `https://mcp.assinafy.com.br/mcp`
-com OAuth 2.1. Não exige chave de API, segredo de cliente ou servidor local.
-
-## Instalar
-
-### Claude Code
-
-```text
-/plugin marketplace add assinafy/agent-plugin
-/plugin install assinafy@assinafy
-```
-
-Escolha o escopo da instalação, abra `/mcp`, selecione **plugin:assinafy:assinafy** e
-entre na conta. Execute `/reload-plugins` se solicitado. Sem navegador, use
-`claude mcp login --no-browser plugin:assinafy:assinafy` e siga as instruções.
-Atualize com `claude plugin update assinafy@assinafy`; remova com
-`claude plugin uninstall assinafy@assinafy`. A habilidade também atende por `/assinafy:signing`.
-
-### Aplicativos Claude e Cowork
-
-Abra **Customize → Plugins → Add → Add marketplace**, informe `assinafy/agent-plugin`
-e instale **Assinafy**. Abra a aba **Connectors** e conecte. Nos planos Team e Enterprise,
-um proprietário pode precisar liberar a origem ou adicionar o conector. Para usar somente
-as ferramentas, adicione um conector personalizado com a URL MCP acima, deixe as credenciais
-OAuth do cliente vazias e conecte.
-
-### Codex
-
-```bash
-codex plugin marketplace add assinafy/agent-plugin
-codex plugin add assinafy@assinafy
-codex mcp login assinafy --scopes account:read,documents:read,documents:write,templates:read,templates:write,offline_access
-```
-
-### ChatGPT
-
-Instale [Assinafy pelo diretório de plugins do ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6acbe48b99f881919f32df8e549c1efa)
-e conecte. Para usar somente as ferramentas, adicione a URL MCP como conector remoto com
-OAuth; selecione CIMD se houver essa opção e deixe as credenciais do cliente vazias.
-
-### VS Code com GitHub Copilot
-
-Execute **Chat: Install Plugin From Source** com `https://github.com/assinafy/agent-plugin`.
-Ative `chat.plugins.enabled` e conclua a autenticação no navegador. Outra opção é configurar
-`"chat.plugins.marketplaces": ["assinafy/agent-plugin"]` e instalar pelo marketplace.
+A habilidade `signing` usa o conector da Assinafy no Claude com OAuth 2.1.
 
 ## Entrar na conta
 
@@ -99,7 +55,7 @@ Reconecte para mudar de workspace. A verificação pública de hash dispensa aut
    quando solicitado e em estado permitido. Excluir durante a assinatura ou análise de identidade
    cancela o pedido e avisa signatários e proprietário. Para cancelar e manter o arquivo, use a Assinafy.
 
-O ChatGPT Work acompanha o status ou a cópia assinada. Outros clientes consultam sob demanda.
+Peça ao Claude para consultar o status ou buscar a cópia assinada.
 Clientes MCP Apps exibem cartões de status, revisão, campos e contratos. Os demais recebem texto/JSON.
 
 ## Métodos, custos e estados
@@ -171,12 +127,6 @@ de webhook. Salve os segredos ao criá-los. Webhooks da conta são independentes
 - “Todos assinaram? Lembre Ana se ainda estiver pendente na etapa ativa.”
 - “Baixe o contrato assinado e confira o hash da assinatura.”
 
-## Conectar sem o plugin
-
-Claude Code: `claude mcp add --transport http assinafy https://mcp.assinafy.com.br/mcp`, depois `/mcp`.
-Codex/IDE: `codex mcp add assinafy --url https://mcp.assinafy.com.br/mcp`, depois o login acima.
-Configuração MCP do VS Code: `{"servers":{"assinafy":{"type":"http","url":"https://mcp.assinafy.com.br/mcp"}}}`.
-
 ## Solução de problemas e privacidade
 
 | Sintoma | Ação |
@@ -188,7 +138,7 @@ Configuração MCP do VS Code: `{"servers":{"assinafy":{"type":"http","url":"htt
 | `429` / `503` | Respeite `Retry-After` / aguarde o serviço; inspecione o estado antes de repetir escritas |
 | PDF assinado indisponível | Aguarde certificação ou resolva a análise de identidade na Assinafy |
 | Erro com documento mantido | Continue com aquele documento em vez de carregar novamente |
-| Ferramentas ausentes no Claude Code | `/reload-plugins`; consulte os erros de `/plugin` |
+| Ferramentas indisponíveis | Verifique se o conector da Assinafy está ativo no Claude e se a conta tem acesso ao workspace |
 
 OAuth limita as operações ao workspace e às permissões aprovadas. Revogue o acesso na
 Assinafy ou desconecte o cliente. Links de assinatura, códigos e base64 ficam fora do chat.

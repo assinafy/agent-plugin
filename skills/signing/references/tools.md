@@ -1,9 +1,9 @@
 # Assinafy MCP tool reference
 
-Every tool exposed by `https://mcp.assinafy.com.br/mcp`, with the Assinafy
+Every tool in the Assinafy connector, with the corresponding
 REST operation it calls, its arguments, a request and a response. Arguments are sent
 as the MCP `tools/call` `arguments` object. Read `structuredContent` for JSON results.
-Cards and binary downloads have a separate text summary. Base64 appears only in
+Cards and binary downloads have a separate text summary. Encoded file content appears only in
 `structuredContent`. Deletion returns text alone. IDs, names, emails and dates are fictional.
 
 For every complete input and response schema, including optional fields and cost
@@ -67,7 +67,7 @@ creation if its price rises during background processing; inspect the retained d
 
 | Tool | Preview behavior |
 |---|---|
-| `assinafy_send_pdf_for_signature` | Uploads and processes the PDF, returning `{document,cost_estimate}`; creates no contacts or invitations. Reuse `document.id` with `assinafy_create_assignment` to send. |
+| `assinafy_send_pdf_for_signature` | Uploads and processes the PDF, returning `{document,cost_estimate}`; creates no contacts or invitations. Use the returned document ID with `assinafy_create_assignment` to send. |
 | `assinafy_create_assignment` | Needs `document_id`, `method` and signing choices; signer IDs are optional. Collect also needs `entries`, without reading page geometry. Creates no assignment. |
 | `assinafy_create_document_from_template` | Needs `template_id` and one `role_id` per signer; no contact information required. Creates no contacts, documents or invitations. |
 | `assinafy_resend_notification` | Needs the normal document, assignment and signer IDs. Sends no notification. |
@@ -1093,7 +1093,7 @@ Optional: `artifact`
 `bundle`. Download `certificated` only when the status is `certificated` and the
 document's `artifacts` lists it. `bundle` is a ZIP with the original, certified PDF,
 certificate page and `pades` when present. Binary limit 64 MiB.
-The base64 is returned only in `structuredContent`; text content is a short summary.
+Read the encoded file from `structuredContent`. The text response contains only a short summary.
 
 Request:
 

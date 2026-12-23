@@ -3,50 +3,7 @@
 *[Leia em português](README.md) · English*
 
 Send PDFs or saved templates for signature in Brazil, track signers and manage contracts.
-The plugin adds the `signing` skill and connects to `https://mcp.assinafy.com.br/mcp`
-with OAuth 2.1. No API key, client secret or local server is needed.
-
-## Install
-
-### Claude Code
-
-```text
-/plugin marketplace add assinafy/agent-plugin
-/plugin install assinafy@assinafy
-```
-
-Choose the install scope, then open `/mcp`, select **plugin:assinafy:assinafy** and
-sign in. Run `/reload-plugins` if requested. Without a browser, use
-`claude mcp login --no-browser plugin:assinafy:assinafy` and follow its instructions.
-Update with `claude plugin update assinafy@assinafy`; remove with
-`claude plugin uninstall assinafy@assinafy`. The skill is also available as `/assinafy:signing`.
-
-### Claude apps and Cowork
-
-Open **Customize → Plugins → Add → Add marketplace**, enter `assinafy/agent-plugin`
-and install **Assinafy**. Open its **Connectors** tab and connect. A Team or Enterprise
-Owner may need to allow the source or add the connector. For tools alone, add a custom
-connector at the MCP URL above, leave OAuth client credentials empty, then connect.
-
-### Codex
-
-```bash
-codex plugin marketplace add assinafy/agent-plugin
-codex plugin add assinafy@assinafy
-codex mcp login assinafy --scopes account:read,documents:read,documents:write,templates:read,templates:write,offline_access
-```
-
-### ChatGPT
-
-Install [Assinafy from the ChatGPT plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6acbe48b99f881919f32df8e549c1efa),
-then connect. For tools alone, add the MCP URL as a remote connector using OAuth;
-select CIMD if offered and leave client credentials empty.
-
-### VS Code with GitHub Copilot
-
-Run **Chat: Install Plugin From Source** with `https://github.com/assinafy/agent-plugin`.
-Enable `chat.plugins.enabled` and complete the browser sign-in. Alternatively, set
-`"chat.plugins.marketplaces": ["assinafy/agent-plugin"]` and install from the marketplace.
+The `signing` skill uses the Assinafy connector in Claude with OAuth 2.1.
 
 ## Sign in
 
@@ -100,7 +57,7 @@ Reconnect to change workspaces. Public signature-hash verification needs no sign
    and in a deletable state. Deleting during signing or identity review cancels the request
    and notifies signers and the owner. To cancel and keep the file, use Assinafy.
 
-ChatGPT Work can watch for status changes or the signed copy. Other clients check on request.
+Ask Claude to check the status or retrieve the signed copy.
 MCP Apps hosts can display status, review, placement and contract cards. Other hosts get text/JSON.
 
 ## Methods, costs and statuses
@@ -172,12 +129,6 @@ Save signing secrets at creation. Account webhooks are independent of MCP Events
 - “Has everyone signed? Remind Ana if she is still pending in the active step.”
 - “Download the signed contract and check its signature hash.”
 
-## Connect without the plugin
-
-Claude Code: `claude mcp add --transport http assinafy https://mcp.assinafy.com.br/mcp`, then `/mcp`.
-Codex/IDE: `codex mcp add assinafy --url https://mcp.assinafy.com.br/mcp`, then the login command above.
-VS Code MCP settings: `{"servers":{"assinafy":{"type":"http","url":"https://mcp.assinafy.com.br/mcp"}}}`.
-
 ## Troubleshooting and privacy
 
 | Symptom | Action |
@@ -189,7 +140,7 @@ VS Code MCP settings: `{"servers":{"assinafy":{"type":"http","url":"https://mcp.
 | `429` / `503` | Respect `Retry-After` / wait for service recovery; inspect state before retrying writes |
 | Signed PDF unavailable | Wait for certification or resolve identity review in Assinafy |
 | Retained-document error | Continue from that document instead of uploading again |
-| Missing Claude Code tools | `/reload-plugins`; inspect `/plugin` errors |
+| Tools unavailable | Check that the Assinafy connector is active in Claude and that the account can access the workspace |
 
 OAuth limits operations to the workspace and permissions you approve. Revoke access in
 Assinafy or disconnect the client. Signing links, verification codes and base64 stay out of chat.

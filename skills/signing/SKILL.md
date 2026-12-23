@@ -5,7 +5,7 @@ description: Send, track, remind, download and verify Assinafy e-signatures thro
 
 # Assinafy signing and contract flow
 
-The `assinafy` MCP server (`https://mcp.assinafy.com.br/mcp`) exposes 29 tools. Signing tools keep their individual operations; two CLM tools
+The Assinafy connector exposes 29 tools. Signing tools keep their individual operations; two CLM tools
 group fixed read and write actions separately. Full request and response
 payloads for every tool are in [references/tools.md](references/tools.md); read the
 relevant section before building a non-trivial call.
@@ -35,7 +35,7 @@ relevant section before building a non-trivial call.
 | Place signature/initials/date/input fields on pages | `assinafy_place_fields`, or `assinafy_create_assignment` with `method: "collect"` and `entries` |
 | Use a saved template | `assinafy_list_templates` → `assinafy_get_template` → `assinafy_list_fields` / `assinafy_validate_fields` → `assinafy_create_document_from_template` |
 | "Has everyone signed?" | `assinafy_list_documents` → `assinafy_get_document`, or `assinafy_show_document` |
-| "Tell me when it's signed" | ChatGPT Work watches the document through MCP Events on its own; elsewhere, check when asked and never poll |
+| "Tell me when it's signed" | Check the status on request. Use document events only when available. Never poll or promise a future notification without a subscription. |
 | Remind a signer | `assinafy_get_document` (open request before its deadline, signer pending and notified in the active step) → `assinafy_resend_notification` |
 | Find contracts or review upcoming renewals | `assinafy_browse_contracts`; read [contract management](references/tools.md#contract-management) |
 | Set terms, link an amendment, renew or terminate | Read with `assinafy_browse_contracts`, then an authorized `assinafy_update_contract`; retain conflict guards |
@@ -148,11 +148,12 @@ an empty string only when explicitly requested.
    a PDF send error names a retained `document_id`, inspect it and continue with
    `assinafy_create_assignment` only if it still needs an assignment. For a template,
    check the background result. Never create a second assignment or upload again.
-5. Files: `file_base64` is the PDF's base64 text (max 25 MiB decoded). Where a shell is
-   available, produce it with `base64 -i <file>` rather than reading the PDF as pages;
-   large files may exceed what fits in one tool call, so ask the user to upload those
-   in Assinafy and continue from the document ID. Downloads keep base64 only in
-   `structuredContent`; write it to disk (decode with `base64 -d`) instead of printing it.
+5. For `file_base64`, encode the original PDF bytes (up to 25 MiB before encoding).
+   Preserve the file exactly. If the client cannot send the file in one call, ask
+   the user to upload it in Assinafy and continue with that document. For downloads,
+   decode the file from `structuredContent` and provide it as an attachment when
+   supported. Otherwise direct the user to the document in Assinafy. Never paste
+   encoded files into the conversation.
 6. You cannot sign, accept terms or enter verification codes for anyone. Signing links
    and codes in results are sensitive; never expose them, and use a document's
    `verification_code` only with `assinafy_verify_document`. Never disclose government IDs.

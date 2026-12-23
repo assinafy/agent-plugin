@@ -5,10 +5,9 @@ description: Send, track, remind, download and verify Assinafy e-signatures thro
 
 # Assinafy signing and contract flow
 
-The Assinafy connector exposes 29 tools. Signing tools keep their individual operations; two CLM tools
-group fixed read and write actions separately. Full request and response
-payloads for every tool are in [references/tools.md](references/tools.md); read the
-relevant section before building a non-trivial call.
+The Assinafy connector exposes 29 tools. Consult the [tool guide](references/tools.md)
+for the workflow and the [schemas and examples](references/tool-payloads.json)
+for complete requests and responses. Contract reads and writes use separate tools.
 
 ## Connection
 

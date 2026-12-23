@@ -95,12 +95,12 @@ usam documento separado com `parent_document_id` e `relation_type`, aplicado ap�
 A Assinafy verifica o ciclo de vida a cada hora no horário de Brasília e envia os lembretes
 configurados ao responsável. Isso é separado do prazo de assinatura. Eventos `contract.activity`
 entregam novas atividades enquanto o cliente renova OAuth e a assinatura de eventos; não autorizam
-outra ação. Veja [o fluxo completo e os payloads de contratos](skills/signing/references/tools.md#contract-management).
+outra ação. Veja [o fluxo de gestão de contratos](skills/signing/references/tools.md#contract-management).
 
 ## Ferramentas e payloads
 
-As 29 ferramentas têm [exemplos de pedidos/respostas e rotas da API](skills/signing/references/tools.md)
-e [schemas completos de entrada e resposta](skills/signing/references/tool-payloads.json).
+O [guia de uso](skills/signing/references/tools.md) cobre as 29 ferramentas.
+Consulte os [schemas completos e exemplos de requisição e resposta](skills/signing/references/tool-payloads.json).
 
 | Finalidade | Ferramentas (prefixo `assinafy_`) |
 |---|---|

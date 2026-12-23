@@ -97,12 +97,12 @@ separate document linked by `parent_document_id` and `relation_type`, applied af
 Assinafy runs lifecycle checks hourly in Brasília time and sends configured owner reminders.
 This is separate from signature deadlines. `contract.activity` Events deliver new activities
 while the client refreshes OAuth and its subscription; they do not authorize another action.
-See [the complete contract flow and payloads](skills/signing/references/tools.md#contract-management).
+See [the contract workflow](skills/signing/references/tools.md#contract-management).
 
 ## Tools and payloads
 
-All 29 tools have [request/response examples and API routes](skills/signing/references/tools.md)
-and [complete input and response schemas](skills/signing/references/tool-payloads.json).
+The [tool guide](skills/signing/references/tools.md) covers all 29 tools.
+See [complete request and response schemas and examples](skills/signing/references/tool-payloads.json).
 
 | Purpose | Tools (`assinafy_` prefix) |
 |---|---|
